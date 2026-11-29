@@ -62,11 +62,13 @@ Component({
   methods: {
     syncBook(bookData) {
       const bookId = this.data.book.id;
-      api.updateBook(bookId, bookData).then(updatedBook => {
+      return api.updateBook(bookId, bookData).then(updatedBook => {
         this.setData({ book: updatedBook || { ...this.data.book, ...bookData } });
         this.triggerEvent('bookchange', { book: updatedBook || this.data.book });
+        return true;
       }).catch(err => {
         wx.showToast({ title: err.message || '操作失败', icon: 'none' });
+        return false;
       });
     },
 
@@ -188,9 +190,12 @@ Component({
         wx.showToast({ title: '请输入名称', icon: 'none' });
         return;
       }
-      this.setData({ showRenamePopup: false });
-      this.syncBook({ title: name });
-      wx.showToast({ title: '名称已更新', icon: 'success' });
+      this.syncBook({ title: name }).then(ok => {
+        if (ok) {
+          this.setData({ showRenamePopup: false });
+          wx.showToast({ title: '名称已更新', icon: 'success' });
+        }
+      });
     },
 
     onAddMember() {

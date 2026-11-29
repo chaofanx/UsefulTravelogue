@@ -74,6 +74,23 @@
         </view>
 
         <view class="form-item">
+          <view class="form-label">旅行日期</view>
+          <view class="date-range-row">
+            <picker class="date-picker-item" mode="date" value="{{newBookStartDate}}" bindchange="onStartDateChange">
+              <view class="date-picker-box">
+                <text class="{{newBookStartDate ? 'date-value' : 'date-placeholder'}}">{{newBookStartDate || '开始日期'}}</text>
+              </view>
+            </picker>
+            <text class="date-range-sep">至</text>
+            <picker class="date-picker-item" mode="date" value="{{newBookEndDate}}" start="{{newBookStartDate}}" bindchange="onEndDateChange">
+              <view class="date-picker-box">
+                <text class="{{newBookEndDate ? 'date-value' : 'date-placeholder'}}">{{newBookEndDate || '结束日期'}}</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+
+        <view class="form-item">
           <view class="form-label">封面图片（可选）</view>
           <view class="cover-upload-area" bindtap="onChooseCover">
             <block wx:if="{{newBookCover}}">
@@ -110,7 +127,7 @@
           theme="primary"
           size="large"
           block
-          disabled="{{!newBookName}}"
+          disabled="{{!newBookName || !newBookStartDate || !newBookEndDate}}"
           bind:tap="onConfirmCreateBook"
           style="background-color: var(--travel-brand, #38C172); border-color: var(--travel-brand, #38C172);"
         >

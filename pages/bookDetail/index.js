@@ -87,6 +87,10 @@ Page({
           wx.showToast({ title: '请输入昵称', icon: 'none' });
           return;
         }
+        if (name.length > 32) {
+          wx.showToast({ title: '昵称最多32个字', icon: 'none' });
+          return;
+        }
         this.joinBook(name);
       }
     });

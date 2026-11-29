@@ -80,6 +80,22 @@ function toSnake(value) {
   return deepConvert(value, camelToSnake);
 }
 
+// 开发期必填字段断言：在请求发出前拦截缺失字段，避免等到后端 422 才暴露
+function assertRequired(apiName, obj, requiredKeys) {
+  if (!obj || typeof obj !== 'object') {
+    const message = `[API] ${apiName} 缺少请求参数`;
+    console.error(message);
+    return Promise.reject({ code: -1, message });
+  }
+  const missing = requiredKeys.filter(k => obj[k] === undefined || obj[k] === null || obj[k] === '');
+  if (missing.length > 0) {
+    const message = `[API] ${apiName} 缺少必填字段: ${missing.join(', ')}`;
+    console.error(message, obj);
+    return Promise.reject({ code: -1, message });
+  }
+  return null;
+}
+
 function request(method, path, data) {
   const token = getToken();
   return new Promise((resolve, reject) => {
@@ -267,6 +283,8 @@ const api = {
   },
 
   createBook(book) {
+    const err = assertRequired('createBook', book, ['title', 'startDate', 'endDate']);
+    if (err) return err;
     return post('/books', {
       title: book.title,
       cover: book.cover,
@@ -314,6 +332,13 @@ const api = {
   },
 
   createBill(bookId, bill) {
+    const err = assertRequired('createBill', bill, ['category', 'amount']);
+    if (err) return err;
+    if (!bill.payer && !bill.payerMemberId) {
+      const message = '[API] createBill 缺少必填字段: payer 或 payerMemberId';
+      console.error(message, bill);
+      return Promise.reject({ code: -1, message });
+    }
     return post(`/books/${bookId}/bills`, bill).then(data => {
       invalidateBillRelated(bookId);
       return data;
@@ -339,6 +364,8 @@ const api = {
   },
 
   createSchedule(bookId, schedule) {
+    const err = assertRequired('createSchedule', schedule, ['location']);
+    if (err) return err;
     return post(`/books/${bookId}/schedules`, schedule).then(data => {
       cache.remove(cache.keys.schedules(bookId));
       return data;
@@ -361,6 +388,8 @@ const api = {
 
 
   addMember(bookId, member) {
+    const err = assertRequired('addMember', member, ['nickname']);
+    if (err) return err;
     return post(`/books/${bookId}/members`, member).then(data => {
       invalidateBookRelated(bookId);
       return normalizeMember(data);
@@ -383,6 +412,11 @@ const api = {
   },
 
   updateBookAliases(bookId, memberAliases) {
+    if (!memberAliases || typeof memberAliases !== 'object' || Array.isArray(memberAliases)) {
+      const message = '[API] updateBookAliases 参数 memberAliases 必须为对象';
+      console.error(message, memberAliases);
+      return Promise.reject({ code: -1, message });
+    }
     return put(`/books/${bookId}/aliases`, { memberAliases: memberAliases }).then(data => {
       const normalized = normalizeBook(data);
       cache.remove(cache.keys.books());
@@ -406,6 +440,8 @@ const api = {
 
   // 标记「from 已向 to 转账」。记录会改变各模式的分账方案，需一并失效
   createSettlementRecord(bookId, record) {
+    const err = assertRequired('createSettlementRecord', record, ['fromMemberId', 'toMemberId', 'amount']);
+    if (err) return err;
     return post(`/books/${bookId}/settlements/records`, record).then(data => {
       invalidateSettlementRelated(bookId);
       return data;
@@ -424,6 +460,8 @@ const api = {
   },
 
   submitFeedback(data) {
+    const err = assertRequired('submitFeedback', data, ['type', 'content']);
+    if (err) return err;
     return post('/feedback', data);
   },
 

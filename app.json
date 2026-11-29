@@ -5,7 +5,6 @@
     "pages/book/bill/index",
     "pages/book/schedule/index",
     "pages/book/statistics/index",
-    "pages/createBook/index",
     "pages/profile/index",
     "pages/bookDetail/index",
     "pages/feedback/index",

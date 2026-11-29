@@ -242,6 +242,40 @@
   margin-left: 16rpx;
 }
 
+.date-range-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.date-picker-item {
+  flex: 1;
+}
+
+.date-picker-box {
+  height: 88rpx;
+  background: var(--td-bg-color-secondarycontainer);
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+}
+
+.date-value {
+  color: var(--td-text-color-primary);
+}
+
+.date-placeholder {
+  color: var(--td-text-color-placeholder);
+}
+
+.date-range-sep {
+  font-size: 26rpx;
+  color: var(--td-text-color-secondary);
+  flex-shrink: 0;
+}
+
 .cover-upload-area {
   width: 100%;
   height: 240rpx;

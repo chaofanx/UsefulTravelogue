@@ -2,6 +2,7 @@ const api = require('../../utils/api');
 const cache = require('../../utils/cache');
 const { getCapsuleInfo } = require('../../utils/capsule');
 const { generateAppShareImage } = require('../../utils/shareImage');
+const { dateToStr } = require('../../utils/util');
 
 const DEFAULT_COLORS = ['#4A90D9', '#FF6B6B', '#38C172', '#FFD93D', '#6C5CE7', '#FF8C42', '#45B7D1', '#96CEB4'];
 
@@ -12,6 +13,8 @@ Page({
     statusBarHeight: 44,
     showCreatePopup: false,
     newBookName: '',
+    newBookStartDate: '',
+    newBookEndDate: '',
     newBookCover: '',
     newBookColor: '#4A90D9',
     coverColors: DEFAULT_COLORS
@@ -97,9 +100,12 @@ Page({
   },
 
   onCreateBook() {
+    const today = dateToStr(new Date());
     this.setData({
       showCreatePopup: true,
       newBookName: '',
+      newBookStartDate: today,
+      newBookEndDate: today,
       newBookCover: '',
       newBookColor: DEFAULT_COLORS[0]
     });
@@ -111,6 +117,18 @@ Page({
 
   onNewBookNameInput(e) {
     this.setData({ newBookName: e.detail.value });
+  },
+
+  onStartDateChange(e) {
+    const newBookStartDate = e.detail.value;
+    const newBookEndDate = (!this.data.newBookEndDate || this.data.newBookEndDate < newBookStartDate)
+      ? newBookStartDate
+      : this.data.newBookEndDate;
+    this.setData({ newBookStartDate, newBookEndDate });
+  },
+
+  onEndDateChange(e) {
+    this.setData({ newBookEndDate: e.detail.value });
   },
 
   onColorPick(e) {
@@ -134,9 +152,17 @@ Page({
   },
 
   onConfirmCreateBook() {
-    const { newBookName, newBookCover, newBookColor } = this.data;
+    const { newBookName, newBookStartDate, newBookEndDate, newBookCover, newBookColor } = this.data;
     if (!newBookName.trim()) {
       wx.showToast({ title: '请输入账本名称', icon: 'none' });
+      return;
+    }
+    if (!newBookStartDate || !newBookEndDate) {
+      wx.showToast({ title: '请选择旅行开始和结束日期', icon: 'none' });
+      return;
+    }
+    if (newBookEndDate < newBookStartDate) {
+      wx.showToast({ title: '结束日期不能早于开始日期', icon: 'none' });
       return;
     }
 
@@ -152,13 +178,16 @@ Page({
         title: newBookName.trim(),
         cover: cover,
         coverColor: newBookColor,
-        date: this.getCurrentMonth()
+        startDate: newBookStartDate,
+        endDate: newBookEndDate
       });
     }).then(book => {
       wx.hideLoading();
       this.setData({
         showCreatePopup: false,
         newBookName: '',
+        newBookStartDate: '',
+        newBookEndDate: '',
         newBookCover: '',
         newBookColor: DEFAULT_COLORS[0]
       });
@@ -168,11 +197,6 @@ Page({
       wx.hideLoading();
       wx.showToast({ title: err.message || '创建失败', icon: 'none' });
     });
-  },
-
-  getCurrentMonth() {
-    const now = new Date();
-    return `${now.getFullYear()}年${now.getMonth() + 1}月`;
   },
 
   onProfile() {
