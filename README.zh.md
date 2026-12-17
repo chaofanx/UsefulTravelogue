@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文
 
+![好用旅记封面横幅](./docs/images/hero.jpg)
+
 好用旅记是一个多人旅行记账微信小程序，基于 [TDesign MiniProgram](https://tdesign.tencent.com/miniprogram) 组件库和 Skyline 渲染引擎开发。
 
 ## 相关仓库
@@ -10,6 +12,10 @@
 - **后端 API 服务：** https://github.com/chaofanx/UsefulTravelogueServer
 
 ## 功能
+
+![好用旅记多人旅行记账场景示意](./docs/images/overview.jpg)
+
+![好用旅记小程序端核心页面示意](./docs/images/miniapp.jpg)
 
 - 多人协作记账（创建/管理旅行账本、邀请或加入成员、成员备注别名）
 - 旅行账单管理（收入/支出、分类统计、多币种及人民币折算、环形图表）

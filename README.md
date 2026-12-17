@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh.md)
 
+![Useful Travelogue Banner](./docs/images/hero.jpg)
+
 Useful Travelogue (好用旅记) is a WeChat Mini Program for group travel expense tracking and bill splitting, built with [TDesign MiniProgram](https://tdesign.tencent.com/miniprogram) and the Skyline rendering engine.
 
 ## Related Repositories
@@ -10,6 +12,10 @@ Useful Travelogue (好用旅记) is a WeChat Mini Program for group travel expen
 - **Backend API server:** https://github.com/chaofanx/UsefulTravelogueServer
 
 ## Features
+
+![Useful Travelogue Overview](./docs/images/overview.jpg)
+
+![Useful Travelogue Mini Program Preview](./docs/images/miniapp.jpg)
 
 - Collaborative travel books (create/manage books, invite and join members, member aliases)
 - Travel expense management (income/expense, categories, multi-currency with CNY conversion, category statistics and ring charts)
