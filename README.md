@@ -1,44 +1,66 @@
-# 好用旅记
+# Useful Travelogue
 
-多人旅行记账微信小程序，基于 [TDesign MiniProgram](https://tdesign.tencent.com/miniprogram) 组件库 + Skyline 渲染引擎开发。
+English | [简体中文](README.zh.md)
 
-## 功能
+Useful Travelogue (好用旅记) is a WeChat Mini Program for group travel expense tracking and bill splitting, built with [TDesign MiniProgram](https://tdesign.tencent.com/miniprogram) and the Skyline rendering engine.
 
-- 多人协作记账（创建/管理旅行账本、添加/删除成员）
-- 旅行账单管理（收入/支出、分类统计、环形图表）
-- 行程管理与分账结算
-- 个人中心与意见反馈
+## Related Repositories
 
-## 开始
+- **Mini Program (frontend):** https://github.com/chaofanx/UsefulTravelogue
+- **Backend API server:** https://github.com/chaofanx/UsefulTravelogueServer
 
-1. 克隆项目并安装依赖：
+## Features
+
+- Collaborative travel books (create/manage books, invite and join members, member aliases)
+- Travel expense management (income/expense, categories, multi-currency with CNY conversion, category statistics and ring charts)
+- Travel schedules with dates constrained to the book's travel date range
+- Bill splitting and settlement (smart and traditional modes, settlement records)
+- Book-level authorization and Excel export (backend)
+- Personal profile and feedback
+
+## Getting Started
+
+1. Clone the repository and install dependencies:
    ```bash
-   git clone git@github.com:chaofanx/UsefulTravelogue.git
+   git clone https://github.com/chaofanx/UsefulTravelogue.git
+   cd UsefulTravelogue
    npm install
    ```
 
-2. 配置环境：
+2. Configure the environment:
    ```bash
    cp utils/env.example.js utils/env.js
    ```
-   编辑 `utils/env.js` 填入后端 API 地址。
+   Edit `utils/env.js` and set `BASE_URL` to your backend API address, including the `/api/v1` prefix.
 
-3. 配置项目：
+3. Configure the WeChat project:
    ```bash
    cp project.config.tpl.json project.config.json
    ```
-   编辑 `project.config.json` 填入你的微信小程序 appid。
+   Edit `project.config.json` and fill in your own WeChat Mini Program `appid`.
 
-4. 构建 npm：
-   - 在微信开发者工具中点击 **工具 -> 构建 npm**
+4. Build npm packages:
+   - In WeChat DevTools, go to **Tools -> Build npm**
 
-5. 在微信开发者工具中打开项目，选择 Skyline 渲染模式运行。
+5. Open the project in WeChat DevTools and run it with the Skyline renderer.
 
-## 技术栈
+## Project Structure
 
-- 微信小程序 + Skyline 渲染引擎
-- [TDesign MiniProgram](https://tdesign.tencent.com/miniprogram) 组件库
-- ECharts (ec-canvas)
+```
+├── app.js / app.json / app.wxss   # Mini Program entry and global styles
+├── pages/                         # Pages (index, book, bookDetail, memberList, profile, feedback, ticket)
+├── components/                    # Shared components (ring-chart, book-card, nav-bar, app-icon, ...)
+├── behaviors/                     # Shared behaviors
+├── utils/                         # API client, cache, environment config, helpers
+├── assets/                        # Static assets
+└── scripts/check-api-contract.mjs # Frontend/backend OpenAPI contract check
+```
+
+## Tech Stack
+
+- WeChat Mini Program + Skyline rendering engine
+- [TDesign MiniProgram](https://tdesign.tencent.com/miniprogram) component library
+- Custom Canvas ring chart component
 
 ## License
 
