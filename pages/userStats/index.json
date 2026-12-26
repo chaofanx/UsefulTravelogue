@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "ucharts-view": "/components/ucharts-view/index",
+    "category-stat-item": "/components/category-stat-item/index"
+  },
+  "navigationBarTitleText": "我的统计",
+  "navigationStyle": "custom"
+}

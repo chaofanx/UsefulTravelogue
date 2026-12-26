@@ -1,0 +1,7 @@
+<view
+  class="category-badge {{round ? 'is-round' : ''}}"
+  style="width: {{size}}rpx; height: {{size}}rpx; background-color: {{bgColor}};"
+>
+  <t-icon wx:if="{{tIconName}}" name="{{tIconName}}" size="{{iconSize}}rpx" color="{{iconColor}}" />
+  <text wx:else class="emoji-text" style="font-size: {{iconSize}}rpx;">{{emoji}}</text>
+</view>

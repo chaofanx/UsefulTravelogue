@@ -367,6 +367,45 @@
   color: var(--td-text-color-secondary);
 }
 
+.footer-t-btn {
+  flex: 1;
+}
+
+.invite-t-btn {
+  margin-bottom: 24rpx;
+}
+
+.save-aliases-t-btn {
+  margin-top: 20rpx;
+}
+
+.ended-t-tag {
+  margin-left: 12rpx;
+  vertical-align: middle;
+}
+
+.audit-scroll {
+  max-height: 50vh;
+}
+
+.audit-row {
+  display: flex;
+  flex-direction: column;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--td-component-stroke);
+}
+
+.audit-summary {
+  font-size: 26rpx;
+  color: var(--td-text-color-primary);
+}
+
+.audit-time {
+  font-size: 22rpx;
+  color: var(--td-text-color-placeholder);
+  margin-top: 6rpx;
+}
+
 .range-placeholder {
   color: var(--td-text-color-placeholder);
 }

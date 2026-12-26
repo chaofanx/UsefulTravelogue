@@ -2,44 +2,121 @@
   <book-header book="{{book}}" bind:bookchange="onBookChange" />
 
   <view class="schedule-content">
-    <view class="ticket-card" bindtap="onTicketTap">
+    <view class="ticket-card card-surface" bindtap="onTicketTap">
       <view class="ticket-left">
         <text class="ticket-title">转发行程票根</text>
         <text class="ticket-desc">分享你的旅程印记</text>
       </view>
       <view class="ticket-right">
-        <app-icon class="ticket-icon" name="ticket" size="{{52}}" color="#38C172" />
-        <app-icon class="ticket-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
+        <t-icon class="ticket-icon" name="ticket" size="52rpx" color="#38C172" />
+        <t-icon class="icon-muted" name="chevron-right" size="32rpx" />
       </view>
     </view>
 
-    <view class="schedule-timeline-card">
-      <block wx:for="{{groupedSchedules}}" wx:key="date">
-        <view class="date-section">
-          <view class="date-header">
-            <text class="date-text">{{item.monthDay}} {{item.dayOfWeek}}</text>
-            <text class="date-more">...</text>
+    <view class="view-mode-tabs">
+      <view class="view-mode-tab {{viewMode === 'timeline' ? 'active' : ''}}" data-mode="timeline" bindtap="onViewModeTap">
+        <text>时间轴</text>
+      </view>
+      <view class="view-mode-tab {{viewMode === 'map' ? 'active' : ''}}" data-mode="map" bindtap="onViewModeTap">
+        <text>路线地图</text>
+      </view>
+      <view class="view-mode-tab {{viewMode === 'travelogue' ? 'active' : ''}}" data-mode="travelogue" bindtap="onViewModeTap">
+        <text>游记</text>
+      </view>
+    </view>
+
+    <view wx:if="{{viewMode === 'map'}}" class="map-card card-surface">
+      <block wx:if="{{mapMarkers.length > 0}}">
+        <map
+          id="scheduleMap"
+          class="schedule-map"
+          latitude="{{mapCenter.latitude}}"
+          longitude="{{mapCenter.longitude}}"
+          markers="{{mapMarkers}}"
+          polyline="{{mapPolyline}}"
+          include-points="{{mapIncludePoints}}"
+          show-location="{{false}}"
+          bindmarkertap="onMarkerTap"
+        />
+        <view wx:if="{{selectedStop}}" class="map-stop-detail">
+          <view class="map-stop-info">
+            <text class="map-stop-title">{{selectedStop.index}}. {{selectedStop.location}}</text>
+            <text class="map-stop-meta">{{selectedStop.date}} · {{selectedStop.period || '全天'}}</text>
+            <text wx:if="{{selectedStop.notes}}" class="map-stop-notes">{{selectedStop.notes}}</text>
           </view>
-          <view class="date-schedules">
-            <schedule-item
-              wx:for="{{item.schedules}}"
-              wx:for-item="sch"
-              wx:key="id"
-              item="{{sch}}"
-              isLast="{{index === item.schedules.length - 1}}"
-              bind:edittap="onScheduleEdit"
-            />
+          <view class="map-stop-actions">
+            <t-button size="small" variant="outline" bind:tap="onBillForSelectedStop">记一笔</t-button>
+            <t-button size="small" variant="outline" bind:tap="onEditSelectedStop">编辑</t-button>
+            <t-button size="small" theme="primary" bind:tap="onNavigateSelectedStop">导航</t-button>
           </view>
         </view>
       </block>
-      <view wx:if="{{groupedSchedules.length === 0}}" class="empty-schedule">
-        <text>暂无行程安排</text>
+      <view wx:else class="empty-schedule">
+        <t-empty icon="map" description="暂无带定位的行程，添加时选择地点即可生成路线" />
+      </view>
+    </view>
+
+    <view wx:elif="{{viewMode === 'travelogue'}}" class="travelogue-wrap">
+      <block wx:if="{{travelogueDays.length > 0}}">
+        <view class="tl-day-card card-surface" wx:for="{{travelogueDays}}" wx:key="date">
+          <view class="tl-day-header">
+            <text class="tl-day-date">{{item.monthDay}} {{item.dayOfWeek}}</text>
+            <text class="tl-day-total num-font">当日支出 ¥{{item.totalText}}</text>
+          </view>
+          <view class="tl-stop" wx:for="{{item.schedules}}" wx:for-item="sch" wx:key="id">
+            <view class="tl-stop-top">
+              <t-icon name="location" size="30rpx" color="#38C172" />
+              <text class="tl-stop-name">{{sch.location}}</text>
+              <text class="tl-stop-period">{{sch.period || '全天'}}</text>
+            </view>
+            <text wx:if="{{sch.notes}}" class="tl-stop-notes">{{sch.notes}}</text>
+          </view>
+          <view class="tl-bills" wx:if="{{item.bills.length > 0}}">
+            <view class="tl-bill-row" wx:for="{{item.bills}}" wx:for-item="b" wx:key="id">
+              <text class="tl-bill-cat">{{b.category}}{{b.remark ? ' · ' + b.remark : ''}}</text>
+              <image wx:if="{{b.receiptImage}}" class="tl-bill-thumb" src="{{b.receiptImage}}" mode="aspectFill" data-url="{{b.receiptImage}}" bindtap="onPreviewReceipt" />
+              <text class="tl-bill-amt num-font">¥{{b.amountText}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="schedule-timeline-card card-surface empty-schedule">
+        <t-empty icon="book" description="暂无行程或消费记录" />
+      </view>
+    </view>
+
+    <view wx:else class="schedule-timeline-card card-surface">
+      <view wx:if="{{loading && groupedSchedules.length === 0}}" class="skeleton-pad">
+        <t-skeleton animation="gradient" rowCol="{{skeletonRows}}" loading="{{true}}" />
+      </view>
+      <block wx:elif="{{groupedSchedules.length > 0}}">
+        <block wx:for="{{groupedSchedules}}" wx:key="date">
+          <view class="date-section">
+            <view class="date-header">
+              <text class="date-text">{{item.monthDay}} {{item.dayOfWeek}}</text>
+            </view>
+            <view class="date-schedules">
+              <schedule-item
+                wx:for="{{item.schedules}}"
+                wx:for-item="sch"
+                wx:key="id"
+                item="{{sch}}"
+                isLast="{{index === item.schedules.length - 1}}"
+                bind:edittap="onScheduleEdit"
+                bind:billtap="onScheduleBill"
+              />
+            </view>
+          </view>
+        </block>
+      </block>
+      <view wx:else class="empty-schedule">
+        <t-empty icon="calendar" description="暂无行程安排" />
       </view>
     </view>
   </view>
 
-  <view class="float-btn" bindtap="onAddSchedule">
-    <app-icon class="float-icon" name="edit" size="{{36}}" color="#ffffff" />
+  <view wx:if="{{!book.isLocked}}" class="float-btn" bindtap="onAddSchedule">
+    <t-icon name="edit" size="36rpx" color="#ffffff" />
     <text class="float-text">记一项</text>
   </view>
 
@@ -47,18 +124,16 @@
 
   <t-popup visible="{{showFormPopup}}" placement="bottom" bind:visible-change="onFormPopupVisible">
     <view class="schedule-form-popup">
-      <view class="popup-handle">
-        <view class="handle-bar"></view>
-      </view>
+      <view class="popup-handle"><view class="handle-bar"></view></view>
       <view class="popup-title">{{editingId ? '编辑行程' : '添加行程'}}</view>
 
       <scroll-view scroll-y class="form-scroll">
         <view class="form-item">
           <view class="form-label">目的地</view>
           <view class="location-picker" bindtap="onChooseLocation">
-            <app-icon class="location-icon" name="pin" size="{{36}}" color="#38C172" />
+            <t-icon class="location-icon" name="location" size="36rpx" color="#38C172" />
             <text class="location-text {{formLocation ? '' : 'placeholder'}}">{{formLocation || '点击选择地点'}}</text>
-            <app-icon class="location-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
+            <t-icon class="icon-muted" name="chevron-right" size="32rpx" />
           </view>
         </view>
 
@@ -123,8 +198,8 @@
       </scroll-view>
 
       <view class="popup-footer">
-        <view class="footer-btn cancel-btn" bindtap="onCancelForm">取消</view>
-        <view class="footer-btn confirm-btn" bindtap="onConfirmSchedule">{{editingId ? '保存' : '添加'}}</view>
+        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelForm">取消</t-button>
+        <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmSchedule">{{editingId ? '保存' : '添加'}}</t-button>
       </view>
     </view>
   </t-popup>

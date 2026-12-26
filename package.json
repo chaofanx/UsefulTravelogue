@@ -4,6 +4,9 @@
   "description": "好用旅记 - 多人旅行记账小程序",
   "main": "app.js",
   "dependencies": {
-    "tdesign-miniprogram": "^1.5.0"
+    "@qiun/ucharts": "^2.5.0-20230101",
+    "dayjs": "^1.11.23",
+    "tdesign-miniprogram": "^1.5.0",
+    "wxml-to-canvas": "^1.1.1"
   }
 }

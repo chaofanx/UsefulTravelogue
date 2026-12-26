@@ -1,12 +1,12 @@
-// 记账分类 名称 → 图标名 / 图标颜色（与后端 CATEGORY_COLOR_MAP 对应，娱乐色加深以保证线性图标可读）
+// 记账分类 名称 → TDesign t-icon 图标名 / 图标颜色
 var KEYS = {
-  '餐饮': 'food',
-  '交通': 'transport',
-  '住宿': 'hotel',
-  '娱乐': 'entertainment',
+  '餐饮': 'fork',
+  '交通': 'vehicle',
+  '住宿': 'sailing-hotel',
+  '娱乐': 'gamepad',
   '门票': 'ticket',
-  '购物': 'shopping',
-  '其他': 'other'
+  '购物': 'shop',
+  '其他': 'app'
 };
 
 var COLORS = {
@@ -21,7 +21,7 @@ var COLORS = {
 
 module.exports = {
   key: function (name) {
-    return KEYS[name] || 'other';
+    return KEYS[name] || 'app';
   },
   color: function (name) {
     return COLORS[name] || '#8b8b8b';

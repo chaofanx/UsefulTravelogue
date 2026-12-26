@@ -1,0 +1,34 @@
+<view class="page-vip">
+  <nav-bar title="会员中心" leftArrow />
+
+  <view class="vip-content">
+    <view class="vip-banner {{isVip ? 'is-vip' : ''}}">
+      <view class="banner-top">
+        <t-icon name="user-vip" size="56rpx" color="{{isVip ? '#FFD93D' : '#38C172'}}" />
+        <view class="banner-info">
+          <text class="banner-title">{{isVip ? '高级会员生效中' : '当前为免费用户'}}</text>
+          <text class="banner-desc">{{isVip ? '已解锁全部旅行记账与导出权益' : '升级解锁多账本、Excel 导出与高级分账'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="compare-card card-surface">
+      <view class="compare-header">
+        <text class="col-feat">功能权益</text>
+        <text class="col-plan">免费版</text>
+        <text class="col-plan vip-col">高级会员</text>
+      </view>
+      <view class="compare-row" wx:for="{{features}}" wx:key="name">
+        <text class="col-feat">{{item.name}}</text>
+        <text class="col-plan muted">{{item.free}}</text>
+        <text class="col-plan vip-col">{{item.vip}}</text>
+      </view>
+    </view>
+
+    <view class="vip-cta">
+      <t-button block theme="primary" size="large" bind:tap="onContactFeedback">
+        {{isVip ? '反馈体验建议' : '联系开通 / 提交需求'}}
+      </t-button>
+    </view>
+  </view>
+</view>

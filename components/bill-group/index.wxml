@@ -1,7 +1,7 @@
 <view class="bill-group">
   <view class="group-header">
     <view class="group-date">{{displayDate}}</view>
-    <view class="group-summary">
+    <view class="group-summary num-font">
       <text class="summary-out">出 ¥{{outAmount}}</text>
       <text class="summary-in">收 ¥{{inAmount}}</text>
     </view>

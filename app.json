@@ -9,7 +9,11 @@
     "pages/bookDetail/index",
     "pages/feedback/index",
     "pages/memberList/index",
-    "pages/ticket/index"
+    "pages/ticket/index",
+    "pages/userStats/index",
+    "pages/vip/index",
+    "pages/settings/index",
+    "pages/packing/index"
   ],
   "themeLocation": "theme.json",
   "usingComponents": {
@@ -17,8 +21,16 @@
     "t-icon": "tdesign-miniprogram/icon/icon",
     "t-navbar": "tdesign-miniprogram/navbar/navbar",
     "t-popup": "tdesign-miniprogram/popup/popup",
+    "t-tab-bar": "tdesign-miniprogram/tab-bar/tab-bar",
+    "t-tab-bar-item": "tdesign-miniprogram/tab-bar-item/tab-bar-item",
+    "t-calendar": "tdesign-miniprogram/calendar/calendar",
+    "t-empty": "tdesign-miniprogram/empty/empty",
+    "t-skeleton": "tdesign-miniprogram/skeleton/skeleton",
+    "t-tag": "tdesign-miniprogram/tag/tag",
+    "t-cell": "tdesign-miniprogram/cell/cell",
+    "t-cell-group": "tdesign-miniprogram/cell-group/cell-group",
     "nav-bar": "/components/nav-bar/index",
-    "app-icon": "/components/app-icon/index"
+    "category-badge": "/components/category-badge/index"
   },
   "window": {
     "navigationBarTitleText": "好用旅记",

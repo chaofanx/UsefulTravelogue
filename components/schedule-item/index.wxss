@@ -109,7 +109,15 @@
 }
 
 .schedule-contributor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: 22rpx;
   color: var(--td-text-color-placeholder);
   margin-top: 10rpx;
+}
+
+.schedule-bill-link {
+  color: var(--travel-brand, #38C172);
+  padding: 4rpx 8rpx;
 }

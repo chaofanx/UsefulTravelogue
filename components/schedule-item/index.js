@@ -14,6 +14,9 @@ Component({
     onEditTap() {
       this.triggerEvent('edittap', { item: this.data.item });
     },
+    onBillTap() {
+      this.triggerEvent('billtap', { item: this.data.item });
+    },
 
     onOpenMap() {
       const item = this.data.item;

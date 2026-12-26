@@ -1,13 +1,10 @@
 .book-card {
-  background: var(--td-bg-color-container);
-  border-radius: 32rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
   overflow: hidden;
 }
 
 .card-cover {
   width: 100%;
-  height: 240rpx;
+  height: 220rpx;
   position: relative;
   display: flex;
   align-items: center;
@@ -32,32 +29,39 @@
   width: 44rpx;
   height: 44rpx;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
   backdrop-filter: blur(10rpx);
 }
 
-.vip-icon {
-  font-size: 24rpx;
+.ended-badge {
+  position: absolute;
+  top: 16rpx;
+  left: 16rpx;
+  z-index: 2;
 }
 
 .cover-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 16rpx;
 }
 
 .cover-text {
-  font-size: 48rpx;
+  font-size: 40rpx;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 8rpx;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 4rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .card-info {
-  padding: 24rpx 28rpx;
+  padding: 20rpx 24rpx 22rpx;
 }
 
 .card-title {
@@ -70,16 +74,22 @@
 }
 
 .card-date {
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: var(--td-text-color-placeholder);
   margin-top: 6rpx;
 }
 
-.ended-tag {
-  margin-left: 12rpx;
-  padding: 0 12rpx;
-  border-radius: 999px;
-  background: var(--td-bg-color-secondarycontainer);
-  color: var(--td-text-color-secondary);
-  font-size: 20rpx;
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  min-height: 40rpx;
+}
+
+.card-total {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--travel-brand, #38C172);
+  margin-left: auto;
 }

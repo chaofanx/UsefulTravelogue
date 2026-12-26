@@ -94,13 +94,15 @@
 .profile-btn {
   width: 96rpx;
   height: 96rpx;
-  background: var(--td-bg-color-container);
   border-radius: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-left: 20rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+}
+
+.skeleton-wrap {
+  margin-top: 24rpx;
 }
 
 .profile-icon {
@@ -258,8 +260,13 @@
   border-radius: 24rpx;
   display: flex;
   align-items: center;
-  justify-content: center;
+  padding: 0 28rpx;
   font-size: 28rpx;
+  gap: 16rpx;
+}
+
+.date-range-text {
+  flex: 1;
 }
 
 .date-value {

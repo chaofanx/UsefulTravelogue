@@ -22,11 +22,12 @@ function switchBookTab(bookId, key) {
   wx.redirectTo({ url: `${BOOK_TAB_ROUTES[key]}?id=${bookId}` });
 }
 
-// 邀请好友加入账本的分享内容（落地页：bookDetail，带 invite=1）
+// 邀请好友加入账本的分享内容（落地页：bookDetail，带 invite=1 和 inviteCode）
 function inviteShare(book, bookId) {
+  const code = encodeURIComponent((book && book.inviteCode) || '');
   return {
     title: `邀请你加入「${(book && book.title) || '旅行'}」账本`,
-    path: `/pages/bookDetail/index?id=${bookId}&invite=1`
+    path: `/pages/bookDetail/index?id=${bookId}&invite=1&inviteCode=${code}`
   };
 }
 

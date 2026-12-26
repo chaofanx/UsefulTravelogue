@@ -160,8 +160,11 @@ function main() {
     { fn: 'createBill', opKey: 'POST /api/v1/books/{param}/bills' },
     { fn: 'createSchedule', opKey: 'POST /api/v1/books/{param}/schedules' },
     { fn: 'addMember', opKey: 'POST /api/v1/books/{param}/members' },
+    { fn: 'joinBook', opKey: 'POST /api/v1/books/{param}/join' },
     { fn: 'updateBookAliases', opKey: 'PUT /api/v1/books/{param}/aliases' },
     { fn: 'createSettlementRecord', opKey: 'POST /api/v1/books/{param}/settlements/records' },
+    { fn: 'createPoolContribution', opKey: 'POST /api/v1/books/{param}/pool' },
+    { fn: 'createPackingItem', opKey: 'POST /api/v1/books/{param}/packing' },
     { fn: 'submitFeedback', opKey: 'POST /api/v1/feedback' },
   ];
 

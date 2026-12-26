@@ -1,7 +1,13 @@
 .category-stat-item {
   display: flex;
   align-items: center;
-  padding: 20rpx 0;
+  padding: 20rpx 12rpx;
+  border-radius: 16rpx;
+  transition: background-color 0.2s;
+}
+
+.category-stat-item.is-active {
+  background-color: var(--td-brand-color-light);
 }
 
 .category-stat-item + .category-stat-item {

@@ -1,37 +1,56 @@
 <view class="page-statistics">
+  <poster-canvas id="posterCanvas" width="{{600}}" height="{{760}}" />
+  <canvas type="2d" id="shareCanvas" class="share-canvas" />
+
   <book-header book="{{book}}" bind:bookchange="onBookChange" />
 
   <view class="statistics-content">
-    <view class="stat-card">
+    <view class="stat-card card-surface">
       <view class="stat-card-header">
         <text class="stat-card-title">个人支出（分账后）</text>
-        <text class="stat-card-total">总 ¥{{totalAmount}}</text>
+        <text class="stat-card-total num-font">总 ¥{{totalAmount}}</text>
       </view>
 
       <view class="my-stats-row" wx:if="{{currentUserStats}}">
         <view class="my-stat-item">
           <text class="my-stat-label">我付了</text>
-          <text class="my-stat-val paid">¥{{currentUserStats.paidText}}</text>
+          <text class="my-stat-val paid num-font">¥{{currentUserStats.paidText}}</text>
         </view>
         <view class="my-stat-item">
           <text class="my-stat-label">我应付</text>
-          <text class="my-stat-val owe">¥{{currentUserStats.shouldPayText}}</text>
+          <text class="my-stat-val owe num-font">¥{{currentUserStats.shouldPayText}}</text>
         </view>
         <view class="my-stat-item">
           <text class="my-stat-label">{{currentUserStats.netLabel}}</text>
-          <text class="my-stat-val {{currentUserStats.net >= 0 ? 'paid' : 'owe'}}">¥{{currentUserStats.netText}}</text>
+          <text class="my-stat-val num-font {{currentUserStats.net >= 0 ? 'paid' : 'owe'}}">¥{{currentUserStats.netText}}</text>
         </view>
       </view>
 
-      <view class="chart-section">
-        <ring-chart
+      <view class="budget-daily-row" wx:if="{{dailyAverageText !== '0.00' || budgetText}}">
+        <view class="bd-item">
+          <text class="bd-label">日均消费</text>
+          <text class="bd-val num-font">¥{{dailyAverageText}}</text>
+        </view>
+        <view class="bd-item" wx:if="{{budgetText}}">
+          <text class="bd-label">预算进度（¥{{budgetText}}）</text>
+          <text class="bd-val num-font {{budgetUsedPercent > 100 ? 'owe' : ''}}">{{budgetUsedPercent}}%</text>
+        </view>
+      </view>
+
+      <view class="chart-section" wx:if="{{chartData.length > 0}}">
+        <ucharts-view
+          type="ring"
           data="{{chartData}}"
-          width="{{320}}"
-          height="{{320}}"
-          lineWidth="{{28}}"
+          width="{{360}}"
+          height="{{360}}"
+          ringWidth="{{24}}"
           centerText="¥{{totalAmount}}"
           centerSub="总支出"
+          bind:itemtap="onChartItemTap"
         />
+      </view>
+      <view wx:else class="empty-chart">
+        <t-empty icon="chart-pie" description="暂无支出数据" />
       </view>
 
       <view class="category-list">
@@ -40,11 +59,39 @@
           wx:key="name"
           item="{{item}}"
           maxValue="{{maxValue}}"
+          active="{{activeCategoryIndex === index}}"
+          data-index="{{index}}"
+          bind:tap="onCategoryRowTap"
         />
       </view>
     </view>
 
-    <view class="settlement-card">
+    <view class="stat-card card-surface" wx:if="{{dailyChartCategories.length > 0}}">
+      <view class="stat-card-header">
+        <text class="stat-card-title">每日消费趋势</text>
+      </view>
+      <view class="chart-section">
+        <ucharts-view
+          type="column"
+          categories="{{dailyChartCategories}}"
+          series="{{dailyChartSeries}}"
+          width="{{620}}"
+          height="{{300}}"
+        />
+      </view>
+    </view>
+
+    <view class="pool-card card-surface">
+      <view class="pool-header">
+        <view>
+          <text class="pool-title">公费池余额</text>
+          <text class="pool-balance num-font">¥{{poolBalanceText}}</text>
+        </view>
+        <t-button size="small" theme="primary" variant="outline" bind:tap="onOpenPoolPopup">管理公费</t-button>
+      </view>
+    </view>
+
+    <view class="settlement-card card-surface">
       <view class="settlement-tabs">
         <view
           class="settlement-tab {{settlementMode === 'smart' ? 'active' : ''}}"
@@ -71,7 +118,7 @@
             <text class="settlement-desc">{{item.fullName}}{{item.desc}}</text>
           </view>
           <view class="settlement-amount">
-            <text class="settlement-amount-val">¥{{item.amountText}}</text>
+            <text class="settlement-amount-val num-font">¥{{item.amountText}}</text>
           </view>
           <view class="settlement-paid-btn" data-index="{{index}}" bindtap="onMarkPaid">
             <text>已还</text>
@@ -85,7 +132,7 @@
       <view class="record-list" wx:if="{{settlementRecords.length > 0}}">
         <view class="record-title"><text>已还款记录</text></view>
         <view class="record-item" wx:for="{{settlementRecords}}" wx:key="id">
-          <text class="record-text">{{item.fromName}} → {{item.toName}}　¥{{item.amountText}}</text>
+          <text class="record-text num-font">{{item.fromName}} → {{item.toName}}　¥{{item.amountText}}</text>
           <text class="record-undo" data-id="{{item.id}}" bindtap="onUndoRecord">撤销</text>
         </view>
       </view>
@@ -99,29 +146,104 @@
       </view>
     </view>
 
-    <view class="action-cards">
-      <view class="action-card" bindtap="onShareSettlement">
-        <view class="action-card-inner">
-          <text class="action-card-text">转发分账方案</text>
-          <app-icon class="action-card-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-        </view>
-      </view>
-
-      <view class="action-card" bindtap="onMoreStats">
-        <view class="action-card-inner">
-          <text class="action-card-text">更多团队支出统计</text>
-          <app-icon class="action-card-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-        </view>
-      </view>
-
-      <view wx:if="{{isVip}}" class="action-card" bindtap="onExportExcel">
-        <view class="action-card-inner">
-          <text class="action-card-text">导出为 Excel 表格</text>
-          <app-icon class="action-card-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-        </view>
-      </view>
+    <view class="action-cells">
+      <t-cell-group theme="card">
+        <t-cell title="转发分账方案" arrow hover bind:tap="onShareSettlement" />
+        <t-cell title="更多团队支出统计" arrow hover bind:tap="onMoreStats" />
+        <t-cell wx:if="{{isVip}}" title="导出为 Excel 表格" arrow hover bind:tap="onExportExcel" />
+      </t-cell-group>
     </view>
   </view>
 
   <custom-tab-bar current="statistics" bookId="{{bookId}}" bind:change="onTabChange" />
+
+  <!-- 团队总方案弹层 -->
+  <t-popup visible="{{showTeamPlanPopup}}" placement="bottom" bind:visible-change="onTeamPlanPopupVisible">
+    <view class="popup-sheet">
+      <view class="popup-handle"><view class="handle-bar"></view></view>
+      <view class="popup-title">团队总方案</view>
+      <view class="team-summary">
+        <text>共 {{teamPlan.totalTransfers}} 笔转账</text>
+        <text class="team-summary-amt num-font">合计 ¥{{teamPlan.totalAmountText}}</text>
+      </view>
+      <scroll-view scroll-y class="team-scroll">
+        <view wx:if="{{teamPlan.transfers.length > 0}}">
+          <view class="team-row" wx:for="{{teamPlan.transfers}}" wx:key="index">
+            <text class="team-route">{{item.from}} → {{item.to}}</text>
+            <text class="team-amt num-font">¥{{item.amountText}}</text>
+          </view>
+        </view>
+        <t-empty wx:else icon="check-circle" description="所有款项已结清" />
+      </scroll-view>
+      <view class="popup-footer">
+        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCopySettlementText">复制文案</t-button>
+        <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onSaveSettlementPoster">保存海报</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 更多团队支出统计弹层 -->
+  <t-popup visible="{{showMoreStatsPopup}}" placement="bottom" bind:visible-change="onMoreStatsPopupVisible">
+    <view class="popup-sheet">
+      <view class="popup-handle"><view class="handle-bar"></view></view>
+      <view class="popup-title">成员垫付 vs 应付</view>
+      <view class="member-chart-wrap" wx:if="{{memberChartCategories.length > 0}}">
+        <ucharts-view
+          type="column"
+          categories="{{memberChartCategories}}"
+          series="{{memberChartSeries}}"
+          width="{{640}}"
+          height="{{340}}"
+        />
+      </view>
+      <scroll-view scroll-y class="team-scroll">
+        <view class="member-stat-row header">
+          <text class="col-name">成员</text>
+          <text class="col-num">已付</text>
+          <text class="col-num">应付</text>
+          <text class="col-num">净额</text>
+        </view>
+        <view class="member-stat-row" wx:for="{{memberStatsRows}}" wx:key="memberId">
+          <text class="col-name">{{item.nickname}}</text>
+          <text class="col-num num-font">¥{{item.paidText}}</text>
+          <text class="col-num num-font">¥{{item.shouldPayText}}</text>
+          <text class="col-num num-font {{item.net >= 0 ? 'paid' : 'owe'}}">{{item.netSign}}¥{{item.netAbsText}}</text>
+        </view>
+      </scroll-view>
+      <view class="popup-footer">
+        <t-button block theme="primary" size="large" bind:tap="onCloseMoreStats">关闭</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 公费池管理弹层 -->
+  <t-popup visible="{{showPoolPopup}}" placement="bottom" bind:visible-change="onPoolPopupVisible">
+    <view class="popup-sheet">
+      <view class="popup-handle"><view class="handle-bar"></view></view>
+      <view class="popup-title">公费池管理</view>
+      <view class="team-summary">
+        <text>已存 ¥{{poolData.totalDepositedText}} · 已花 ¥{{poolData.totalSpentText}}</text>
+        <text class="team-summary-amt num-font">余 ¥{{poolData.balanceText}}</text>
+      </view>
+      <view class="pool-form" wx:if="{{!book.isLocked}}">
+        <picker range="{{poolMemberLabels}}" value="{{poolMemberIndex}}" bindchange="onPoolMemberChange">
+          <view class="pool-picker">{{poolMemberLabels[poolMemberIndex] || '选择成员'}}</view>
+        </picker>
+        <input class="pool-amt-input num-font" type="digit" placeholder="金额（可为负退还）" value="{{poolAmount}}" bindinput="onPoolAmountInput" />
+        <t-button size="small" theme="primary" bind:tap="onAddPoolContribution">入账</t-button>
+      </view>
+      <scroll-view scroll-y class="team-scroll">
+        <view class="team-row" wx:for="{{poolData.contributions}}" wx:key="id">
+          <view>
+            <text class="team-route">{{item.nickname}}{{item.remark ? ' · ' + item.remark : ''}}</text>
+          </view>
+          <view class="pool-row-right">
+            <text class="team-amt num-font">{{item.amount >= 0 ? '+' : ''}}¥{{item.amountText}}</text>
+            <text wx:if="{{!book.isLocked}}" class="record-undo" data-id="{{item.id}}" bindtap="onDeletePoolContribution">删除</text>
+          </view>
+        </view>
+        <t-empty wx:if="{{poolData.contributions.length === 0}}" icon="money" description="暂无公费充值记录" />
+      </scroll-view>
+    </view>
+  </t-popup>
 </view>

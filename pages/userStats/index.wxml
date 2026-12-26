@@ -1,0 +1,61 @@
+<view class="page-user-stats">
+  <nav-bar title="我的统计" leftArrow />
+
+  <view class="stats-content">
+    <view class="kpi-grid">
+      <view class="kpi-card card-surface">
+        <text class="kpi-val num-font">{{stats.bookCount}}</text>
+        <text class="kpi-label">出行账本</text>
+      </view>
+      <view class="kpi-card card-surface">
+        <text class="kpi-val num-font">{{stats.totalDays}}</text>
+        <text class="kpi-label">累计天数</text>
+      </view>
+      <view class="kpi-card card-surface">
+        <text class="kpi-val num-font brand">¥{{shouldPayText}}</text>
+        <text class="kpi-label">个人总支出</text>
+      </view>
+      <view class="kpi-card card-surface">
+        <text class="kpi-val num-font">{{stats.billCount}}</text>
+        <text class="kpi-label">参与账单</text>
+      </view>
+    </view>
+
+    <view class="chart-card card-surface" wx:if="{{yearlyCategories.length > 0}}">
+      <view class="card-title">年度支出趋势</view>
+      <view class="chart-center">
+        <ucharts-view
+          type="column"
+          categories="{{yearlyCategories}}"
+          series="{{yearlySeries}}"
+          width="{{620}}"
+          height="{{340}}"
+        />
+      </view>
+    </view>
+
+    <view class="chart-card card-surface">
+      <view class="card-title">个人分类支出</view>
+      <block wx:if="{{categories.length > 0}}">
+        <view class="chart-center">
+          <ucharts-view
+            type="ring"
+            data="{{categories}}"
+            width="{{340}}"
+            height="{{340}}"
+            ringWidth="{{22}}"
+            centerText="¥{{shouldPayText}}"
+            centerSub="个人支出"
+          />
+        </view>
+        <category-stat-item
+          wx:for="{{categories}}"
+          wx:key="name"
+          item="{{item}}"
+          maxValue="{{maxValue}}"
+        />
+      </block>
+      <t-empty wx:else icon="chart-pie" description="暂无消费记录，快去记一笔吧" />
+    </view>
+  </view>
+</view>

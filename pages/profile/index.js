@@ -92,6 +92,15 @@ Page({
   onMenuItem(e) {
     const { type } = e.currentTarget.dataset;
     switch (type) {
+      case 'vip':
+        wx.navigateTo({ url: '/pages/vip/index' });
+        break;
+      case 'stats':
+        wx.navigateTo({ url: '/pages/userStats/index' });
+        break;
+      case 'setting':
+        wx.navigateTo({ url: '/pages/settings/index' });
+        break;
       case 'feedback':
         wx.navigateTo({ url: '/pages/feedback/index' });
         break;
@@ -107,7 +116,7 @@ Page({
         });
         break;
       default:
-        wx.showToast({ title: '功能开发中', icon: 'none' });
+        break;
     }
   }
 });

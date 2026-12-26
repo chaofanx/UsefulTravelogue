@@ -1,0 +1,12 @@
+<view class="ucharts-box" style="width: {{width}}rpx; height: {{height}}rpx;">
+  <canvas
+    type="2d"
+    id="uchart-canvas"
+    class="ucharts-canvas"
+    bindtouchend="onTap"
+  />
+  <view wx:if="{{type === 'ring' && centerText}}" class="ucharts-center">
+    <text class="ucharts-center-val num-font">{{centerText}}</text>
+    <text wx:if="{{centerSub}}" class="ucharts-center-sub">{{centerSub}}</text>
+  </view>
+</view>

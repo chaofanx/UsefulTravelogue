@@ -1,0 +1,96 @@
+.page-vip {
+  min-height: 100vh;
+  background-color: var(--td-bg-color-page);
+}
+
+.vip-content {
+  padding: 24rpx 32rpx 48rpx;
+}
+
+.vip-banner {
+  border-radius: 32rpx;
+  padding: 40rpx 32rpx;
+  background: var(--td-bg-color-container);
+  border: var(--app-card-border);
+  box-shadow: var(--app-card-shadow);
+  margin-bottom: 24rpx;
+}
+
+.vip-banner.is-vip {
+  background: linear-gradient(135deg, #24292e 0%, #3a3f47 100%);
+  border: none;
+}
+
+.banner-top {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.banner-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--td-text-color-primary);
+}
+
+.vip-banner.is-vip .banner-title {
+  color: #FFD93D;
+}
+
+.banner-desc {
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.vip-banner.is-vip .banner-desc {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.compare-card {
+  padding: 20rpx 28rpx;
+  margin-bottom: 32rpx;
+}
+
+.compare-header,
+.compare-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid var(--td-component-stroke);
+  font-size: 26rpx;
+}
+
+.compare-row:last-child {
+  border-bottom: none;
+}
+
+.compare-header {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--td-text-color-secondary);
+}
+
+.col-feat {
+  flex: 1.6;
+  color: var(--td-text-color-primary);
+}
+
+.col-plan {
+  flex: 1;
+  text-align: center;
+}
+
+.col-plan.muted {
+  color: var(--td-text-color-placeholder);
+}
+
+.col-plan.vip-col {
+  color: var(--travel-brand, #38C172);
+  font-weight: 600;
+}

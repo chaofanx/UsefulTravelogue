@@ -15,12 +15,288 @@
   z-index: 2;
 }
 
-.bill-list-card {
+.lock-banner {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 24rpx;
+  margin-bottom: 16rpx;
+  border-radius: 20rpx;
+  background: #fff1e9;
+  color: #be5a00;
+  font-size: 24rpx;
+}
+
+.budget-bar-wrap {
+  margin-bottom: 18rpx;
+}
+
+.budget-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: var(--td-text-color-secondary);
+  margin-bottom: 8rpx;
+}
+
+.budget-meta .warning { color: #e37318; }
+.budget-meta .danger { color: #d54941; font-weight: 700; }
+
+.budget-track {
+  height: 10rpx;
+  border-radius: 999px;
+  background: var(--td-bg-color-secondarycontainer);
+  overflow: hidden;
+}
+
+.budget-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--travel-brand, #38C172);
+}
+
+.budget-fill.warning { background: #e37318; }
+.budget-fill.danger { background: #d54941; }
+
+.split-type-tabs {
+  display: flex;
+  gap: 10rpx;
+}
+
+.split-type-tab {
+  flex: 1;
+  text-align: center;
+  padding: 12rpx 0;
+  border-radius: 999px;
+  background: var(--td-bg-color-secondarycontainer);
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.split-type-tab.active {
+  background: var(--travel-brand, #38C172);
+  color: #fff;
+  font-weight: 600;
+}
+
+.split-details-box {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 20rpx;
+  background: var(--td-bg-color-secondarycontainer);
+}
+
+.split-detail-row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+  gap: 12rpx;
+}
+
+.split-detail-name {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--td-text-color-primary);
+}
+
+.split-detail-input {
+  width: 160rpx;
+  height: 56rpx;
   background: var(--td-bg-color-container);
-  border-radius: 32rpx;
+  border-radius: 12rpx;
+  text-align: right;
+  padding: 0 16rpx;
+  font-size: 26rpx;
+}
+
+.split-detail-unit {
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.split-detail-hint {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--travel-brand, #38C172);
+  text-align: right;
+}
+
+.receipt-preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.receipt-thumb {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 16rpx;
+}
+
+.receipt-remove {
+  font-size: 24rpx;
+  color: #FF6B6B;
+}
+
+.receipt-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  height: 84rpx;
+  border-radius: 20rpx;
+  background: var(--td-bg-color-secondarycontainer);
+  font-size: 26rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.summary-filter-card {
+  padding: 24rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.summary-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.summary-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.summary-total {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: var(--travel-brand, #38C172);
+}
+
+.summary-count {
+  font-size: 22rpx;
+  color: var(--td-text-color-placeholder);
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.search-box {
+  flex: 1;
+  height: 68rpx;
+  border-radius: 999px;
+  background: var(--td-bg-color-secondarycontainer);
+  display: flex;
+  align-items: center;
+  padding: 0 22rpx;
+  gap: 10rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 24rpx;
+  color: var(--td-text-color-primary);
+}
+
+.payer-filter-btn {
+  height: 68rpx;
+  padding: 0 20rpx;
+  border-radius: 999px;
+  background: var(--td-bg-color-secondarycontainer);
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.payer-filter-btn.active {
+  background: var(--td-brand-color-light);
+  color: var(--travel-brand, #38C172);
+}
+
+.filter-chips {
+  display: flex;
+  flex-direction: row;
+  white-space: nowrap;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 24rpx;
+  border-radius: 999px;
+  background: var(--td-bg-color-secondarycontainer);
+  font-size: 22rpx;
+  color: var(--td-text-color-secondary);
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.filter-chip.active {
+  background: var(--travel-brand, #38C172);
+  color: #fff;
+}
+
+.filter-chip.reset {
+  background: transparent;
+  color: var(--travel-brand, #38C172);
+  border: 1rpx solid var(--travel-brand, #38C172);
+}
+
+.load-more-bar {
+  text-align: center;
+  padding: 28rpx 0;
+  font-size: 24rpx;
+  color: var(--td-text-color-placeholder);
+}
+
+.bill-list-card {
   padding: 0 32rpx;
   min-height: 200rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+}
+
+.skeleton-pad {
+  padding: 28rpx 0;
+}
+
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.form-label-row .form-label {
+  margin-bottom: 0;
+}
+
+.quick-split-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.quick-split-chip {
+  font-size: 22rpx;
+  color: var(--travel-brand, #38C172);
+  background: var(--td-brand-color-light);
+  padding: 6rpx 18rpx;
+  border-radius: 999px;
+}
+
+.footer-t-btn {
+  flex: 1;
 }
 
 .empty-bill {

@@ -1,20 +1,76 @@
 <view class="page-ticket">
-  <nav-bar title="行程票根" leftArrow />
+  <poster-canvas id="posterCanvas" width="{{600}}" height="{{820}}" />
+  <canvas type="2d" id="shareCanvas" class="share-canvas" />
+
+  <nav-bar title="旅程纪念票根" leftArrow />
 
   <view class="ticket-content">
-    <view wx:if="{{ticket}}" class="ticket-preview">
-      <view class="ticket-card-stub">
+    <view class="mode-tabs" wx:if="{{allSchedules.length > 0}}">
+      <view class="mode-tab {{mode === 'trip' ? 'active' : ''}}" data-mode="trip" bindtap="onModeTap">
+        <text>旅程总票根</text>
+      </view>
+      <view class="mode-tab {{mode === 'stop' ? 'active' : ''}}" data-mode="stop" bindtap="onModeTap">
+        <text>单日打卡票根</text>
+      </view>
+    </view>
+
+    <!-- 旅程总票根 -->
+    <view wx:if="{{mode === 'trip'}}" class="ticket-preview">
+      <view class="ticket-card-stub card-surface">
         <view class="ticket-top">
           <view class="ticket-type">
-            <app-icon name="ticket" size="{{36}}" color="#ffffff" />
-            <text>行程票根</text>
+            <t-icon name="flight-takeoff" size="36rpx" color="#ffffff" />
+            <text>旅程纪念票根</text>
           </view>
-          <text class="ticket-code">NO. {{book.title || ''}} 第{{ticket.id}}号</text>
+          <text class="ticket-code">{{summary.dateRange}}</text>
+        </view>
+        <view class="ticket-body">
+          <view class="trip-title">{{book.title || '美好旅程'}}</view>
+          <view class="trip-stats">
+            <view class="trip-stat">
+              <text class="trip-stat-val num-font">{{summary.days}}天</text>
+              <text class="trip-stat-label">行程天数</text>
+            </view>
+            <view class="trip-stat">
+              <text class="trip-stat-val num-font">{{summary.memberCount}}人</text>
+              <text class="trip-stat-label">同行伙伴</text>
+            </view>
+            <view class="trip-stat">
+              <text class="trip-stat-val num-font">¥{{summary.totalAmount}}</text>
+              <text class="trip-stat-label">总支出</text>
+            </view>
+          </view>
+
+          <view class="stops-list" wx:if="{{allSchedules.length > 0}}">
+            <view class="stops-title">打卡足迹（{{allSchedules.length}}站）</view>
+            <view class="stop-row" wx:for="{{allSchedules}}" wx:key="id">
+              <text class="stop-idx num-font">{{index + 1}}</text>
+              <text class="stop-name">{{item.location}}</text>
+              <text class="stop-date">{{item.date}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="ticket-bottom">
+          <view class="ticket-perforation"></view>
+          <text class="ticket-footer-text">好用旅记 · 记录每一次美好旅程</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 单日打卡票根 -->
+    <view wx:elif="{{ticket}}" class="ticket-preview">
+      <view class="ticket-card-stub card-surface">
+        <view class="ticket-top">
+          <view class="ticket-type">
+            <t-icon name="ticket" size="36rpx" color="#ffffff" />
+            <text>单站票根</text>
+          </view>
+          <text class="ticket-code">NO. {{currentIndex + 1}} / {{allSchedules.length}}</text>
         </view>
         <view class="ticket-body">
           <view class="ticket-route">
             <text class="route-from">{{book.title || ''}}</text>
-            <app-icon class="route-arrow" name="arrow-right" size="{{36}}" color="#a6a6a6" />
+            <t-icon class="route-arrow icon-muted" name="arrow-right" size="36rpx" />
             <text class="route-to">{{ticket.location}}</text>
           </view>
           <view class="ticket-info-row">
@@ -31,10 +87,21 @@
           <text class="ticket-footer-text">好用旅记 · 记录每一次美好旅程</text>
         </view>
       </view>
+
+      <view class="stop-switcher" wx:if="{{allSchedules.length > 1}}">
+        <t-button size="small" variant="outline" disabled="{{currentIndex <= 0}}" bind:tap="onPrevStop">上一站</t-button>
+        <text class="switcher-text num-font">{{currentIndex + 1}} / {{allSchedules.length}}</text>
+        <t-button size="small" variant="outline" disabled="{{currentIndex >= allSchedules.length - 1}}" bind:tap="onNextStop">下一站</t-button>
+      </view>
     </view>
 
     <view wx:else class="ticket-empty">
-      <text>暂无行程记录</text>
+      <t-empty icon="ticket" description="暂无行程记录" />
+    </view>
+
+    <view class="ticket-actions" wx:if="{{book.id}}">
+      <t-button class="action-btn" theme="primary" size="large" bind:tap="onSavePoster">保存纪念海报</t-button>
+      <t-button class="action-btn" variant="outline" theme="primary" size="large" open-type="share">转发给好友</t-button>
     </view>
   </view>
 </view>

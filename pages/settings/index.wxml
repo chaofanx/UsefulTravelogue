@@ -1,0 +1,25 @@
+<view class="page-settings">
+  <nav-bar title="设置" leftArrow />
+
+  <view class="settings-content">
+    <t-cell-group theme="card">
+      <picker
+        range="{{currencyLabels}}"
+        value="{{currencyIndex}}"
+        bindchange="onCurrencyChange"
+      >
+        <t-cell title="默认记账币种" note="{{defaultCurrencyLabel}}" arrow hover />
+      </picker>
+      <t-cell title="清除本地缓存" arrow hover bind:tap="onClearCache" />
+    </t-cell-group>
+
+    <view class="settings-gap"></view>
+
+    <t-cell-group theme="card">
+      <t-cell title="意见反馈" arrow hover bind:tap="onFeedback" />
+      <t-cell title="关于好用旅记" arrow hover bind:tap="onAbout" />
+    </t-cell-group>
+
+    <view class="version-footer">好用旅记 v1.0.0</view>
+  </view>
+</view>

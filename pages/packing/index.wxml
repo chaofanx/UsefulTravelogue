@@ -1,0 +1,62 @@
+<view class="page-packing">
+  <nav-bar title="行前清单" leftArrow />
+
+  <view class="packing-content">
+    <view class="scope-tabs">
+      <view class="scope-tab {{scope === 'shared' ? 'active' : ''}}" data-scope="shared" bindtap="onScopeTap">
+        <text>公共物资（{{sharedCount}}）</text>
+      </view>
+      <view class="scope-tab {{scope === 'personal' ? 'active' : ''}}" data-scope="personal" bindtap="onScopeTap">
+        <text>个人行李（{{personalCount}}）</text>
+      </view>
+    </view>
+
+    <view class="add-card card-surface">
+      <view class="add-row">
+        <input
+          class="add-input"
+          placeholder="{{scope === 'shared' ? '添加公共物资，如「转换插头」' : '添加个人行李，如「护照」'}}"
+          value="{{newTitle}}"
+          maxlength="32"
+          bindinput="onTitleInput"
+          bindconfirm="onAddItem"
+        />
+        <t-button theme="primary" size="small" bind:tap="onAddItem">添加</t-button>
+      </view>
+      <picker
+        wx:if="{{scope === 'shared' && members.length > 0}}"
+        range="{{memberLabels}}"
+        value="{{assigneeIndex}}"
+        bindchange="onAssigneeChange"
+      >
+        <view class="assignee-picker">
+          <t-icon name="user" size="28rpx" class="icon-muted" />
+          <text>负责人：{{assigneeLabel}}</text>
+          <t-icon name="chevron-down" size="24rpx" class="icon-muted" />
+        </view>
+      </picker>
+    </view>
+
+    <view class="progress-bar-text" wx:if="{{filteredItems.length > 0}}">
+      <text>已完成 {{checkedCount}} / {{filteredItems.length}}</text>
+    </view>
+
+    <view class="list-card card-surface">
+      <block wx:if="{{filteredItems.length > 0}}">
+        <view class="packing-row" wx:for="{{filteredItems}}" wx:key="id">
+          <view class="check-box {{item.checked ? 'checked' : ''}}" data-id="{{item.id}}" data-checked="{{item.checked}}" bindtap="onToggleCheck">
+            <t-icon wx:if="{{item.checked}}" name="check" size="26rpx" color="#ffffff" />
+          </view>
+          <view class="item-info" data-id="{{item.id}}" data-checked="{{item.checked}}" bindtap="onToggleCheck">
+            <text class="item-title {{item.checked ? 'done' : ''}}">{{item.title}}</text>
+            <text wx:if="{{item.assigneeNickname}}" class="item-assignee">{{item.assigneeNickname}} 带</text>
+          </view>
+          <t-icon name="close" size="30rpx" class="icon-muted delete-icon" data-id="{{item.id}}" bindtap="onDeleteItem" />
+        </view>
+      </block>
+      <view wx:else class="empty-wrap">
+        <t-empty icon="bulletpoint" description="{{scope === 'shared' ? '还没有公共物资' : '还没有个人行李'}}" />
+      </view>
+    </view>
+  </view>
+</view>

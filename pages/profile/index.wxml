@@ -1,7 +1,7 @@
 <view class="page-profile">
   <nav-bar title="个人中心" leftArrow />
 
-  <view class="profile-card">
+  <view class="profile-card card-surface">
     <view class="avatar-section">
       <view class="avatar-picker-btn" bindtap="onChooseAvatar">
         <image wx:if="{{userInfo.avatar}}" class="avatar-img" src="{{userInfo.avatar}}" mode="aspectFill" />
@@ -23,36 +23,19 @@
     </view>
   </view>
 
-  <view class="menu-card">
-    <view class="menu-item" bindtap="onMenuItem" data-type="vip">
-      <app-icon class="menu-icon" name="vip" size="{{40}}" color="#38C172" />
-      <text class="menu-text">会员中心</text>
-      <text class="menu-badge">{{userInfo.vip ? 'VIP用户' : '免费用户'}}</text>
-      <app-icon class="menu-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-    </view>
-    <view class="menu-item" bindtap="onMenuItem" data-type="stats">
-      <app-icon class="menu-icon" name="chart" size="{{40}}" color="#38C172" />
-      <text class="menu-text">我的统计</text>
-      <app-icon class="menu-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-    </view>
-    <view class="menu-item" bindtap="onMenuItem" data-type="setting">
-      <app-icon class="menu-icon" name="settings" size="{{40}}" color="#38C172" />
-      <text class="menu-text">设置</text>
-      <app-icon class="menu-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-    </view>
+  <view class="menu-section">
+    <t-cell-group theme="card">
+      <t-cell left-icon="user-vip" title="会员中心" note="{{userInfo.vip ? 'VIP用户' : '免费用户'}}" arrow hover bind:tap="onMenuItem" data-type="vip" />
+      <t-cell left-icon="chart-bar" title="我的统计" arrow hover bind:tap="onMenuItem" data-type="stats" />
+      <t-cell left-icon="setting" title="设置" arrow hover bind:tap="onMenuItem" data-type="setting" />
+    </t-cell-group>
   </view>
 
-  <view class="menu-card">
-    <view class="menu-item" bindtap="onMenuItem" data-type="about">
-      <app-icon class="menu-icon" name="info" size="{{40}}" color="#38C172" />
-      <text class="menu-text">关于好用旅记</text>
-      <app-icon class="menu-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-    </view>
-    <view class="menu-item" bindtap="onMenuItem" data-type="feedback">
-      <app-icon class="menu-icon" name="chat" size="{{40}}" color="#38C172" />
-      <text class="menu-text">帮助与反馈</text>
-      <app-icon class="menu-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-    </view>
+  <view class="menu-section">
+    <t-cell-group theme="card">
+      <t-cell left-icon="info-circle" title="关于好用旅记" arrow hover bind:tap="onMenuItem" data-type="about" />
+      <t-cell left-icon="chat" title="帮助与反馈" arrow hover bind:tap="onMenuItem" data-type="feedback" />
+    </t-cell-group>
   </view>
 
   <view class="footer-info">

@@ -1,14 +1,22 @@
 <view class="bill-item" bindtap="onTap">
   <view class="bill-left">
-    <travel-icon icon="{{bill.icon}}" size="{{64}}" round="{{false}}" />
+    <category-badge icon="{{bill.icon}}" size="{{64}}" round="{{false}}" />
     <view class="bill-info">
-      <view class="bill-category">{{bill.category}}<text wx:if="{{bill.excludeFromSplit}}" class="bill-exclude-tag">不计入分账</text></view>
-      <view class="bill-meta">{{bill.time}} · {{bill.payer}}付款</view>
+      <view class="bill-category">
+        <text>{{bill.category}}</text>
+        <text wx:if="{{bill.splitType === 'pool'}}" class="bill-tag pool">公费</text>
+        <text wx:elif="{{bill.splitType === 'exact'}}" class="bill-tag">按金额</text>
+        <text wx:elif="{{bill.splitType === 'shares'}}" class="bill-tag">按份数</text>
+        <text wx:elif="{{bill.splitType === 'percentage'}}" class="bill-tag">按比例</text>
+        <text wx:if="{{bill.receiptImage}}" class="bill-tag receipt">凭证</text>
+        <text wx:if="{{bill.excludeFromSplit}}" class="bill-exclude-tag">不计入分账</text>
+      </view>
+      <view class="bill-meta">{{bill.time}} · {{bill.splitType === 'pool' ? '公费池' : bill.payer}}付款</view>
       <view wx:if="{{bill.remark}}" class="bill-remark">{{bill.remark}}</view>
     </view>
   </view>
   <view class="bill-right">
-    <text class="bill-amount">¥{{amountText}}</text>
-    <view wx:if="{{originalText}}" class="bill-original">{{originalText}}</view>
+    <text class="bill-amount num-font">¥{{amountText}}</text>
+    <view wx:if="{{originalText}}" class="bill-original num-font">{{originalText}}</view>
   </view>
 </view>

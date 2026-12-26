@@ -8,6 +8,7 @@ Page({
     members: [],
     bookId: 0,
     bookTitle: '',
+    inviteCode: '',
     loading: true
   },
 
@@ -41,12 +42,16 @@ Page({
     }));
     this.setData({
       bookTitle: (book && book.title) || '',
+      inviteCode: (book && book.inviteCode) || '',
       members,
       loading: false
     });
   }
   ,
   onShareAppMessage() {
-    return inviteShare({ title: this.data.bookTitle }, this.data.bookId);
+    return inviteShare(
+      { title: this.data.bookTitle, inviteCode: this.data.inviteCode },
+      this.data.bookId
+    );
   }
 });

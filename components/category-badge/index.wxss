@@ -1,0 +1,15 @@
+.category-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18rpx;
+  flex-shrink: 0;
+}
+
+.category-badge.is-round {
+  border-radius: 50%;
+}
+
+.emoji-text {
+  line-height: 1;
+}

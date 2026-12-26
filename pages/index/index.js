@@ -2,9 +2,10 @@ const api = require('../../utils/api');
 const cache = require('../../utils/cache');
 const { getCapsuleInfo } = require('../../utils/capsule');
 const { generateAppShareImage } = require('../../utils/shareImage');
-const { dateToStr } = require('../../utils/util');
+const { dateToStr, parseDateMs, msToDateStr } = require('../../utils/util');
 
 const DEFAULT_COLORS = ['#4A90D9', '#FF6B6B', '#38C172', '#FFD93D', '#6C5CE7', '#FF8C42', '#45B7D1', '#96CEB4'];
+const TWO_YEARS_MS = 2 * 365 * 86400000;
 
 Page({
   data: {
@@ -12,6 +13,14 @@ Page({
     loading: true,
     statusBarHeight: 44,
     showCreatePopup: false,
+    showCalendar: false,
+    calMinDate: Date.now() - TWO_YEARS_MS,
+    calMaxDate: Date.now() + TWO_YEARS_MS,
+    calValue: null,
+    skeletonRows: [
+      [{ width: '48%', height: '300rpx', borderRadius: '32rpx' }, { width: '48%', height: '300rpx', borderRadius: '32rpx' }],
+      [{ width: '48%', height: '300rpx', borderRadius: '32rpx' }, { width: '48%', height: '300rpx', borderRadius: '32rpx' }]
+    ],
     newBookName: '',
     newBookStartDate: '',
     newBookEndDate: '',
@@ -101,14 +110,46 @@ Page({
 
   onCreateBook() {
     const today = dateToStr(new Date());
+    const todayMs = parseDateMs(today);
     this.setData({
       showCreatePopup: true,
       newBookName: '',
       newBookStartDate: today,
       newBookEndDate: today,
+      calValue: [todayMs, todayMs],
       newBookCover: '',
       newBookColor: DEFAULT_COLORS[0]
     });
+  },
+
+  onOpenCalendar() {
+    const { newBookStartDate, newBookEndDate } = this.data;
+    const s = parseDateMs(newBookStartDate) || parseDateMs(dateToStr(new Date()));
+    const e = parseDateMs(newBookEndDate) || s;
+    this.setData({
+      calValue: [s, e],
+      showCalendar: true
+    });
+  },
+
+  onCalendarConfirm(e) {
+    const val = e.detail && e.detail.value;
+    if (Array.isArray(val) && val.length >= 1) {
+      const start = msToDateStr(val[0]);
+      const end = msToDateStr(val[1] || val[0]);
+      this.setData({
+        newBookStartDate: start,
+        newBookEndDate: end,
+        calValue: [val[0], val[1] || val[0]],
+        showCalendar: false
+      });
+    } else {
+      this.setData({ showCalendar: false });
+    }
+  },
+
+  onCalendarClose() {
+    this.setData({ showCalendar: false });
   },
 
   onPopupVisibleChange(e) {

@@ -1,13 +1,14 @@
 const api = require('../../../utils/api');
 const cache = require('../../../utils/cache');
 const { formatAmount } = require('../../../utils/util');
+const { generateSettlementPoster } = require('../../../utils/shareImage');
 const { parseBookId, switchBookTab, inviteShare } = require('../../../utils/bookPage');
 
 Page({
   data: {
     bookId: 0,
     book: {},
-    totalAmount: '0',
+    totalAmount: '0.00',
     chartData: [],
     categoryStatsData: [],
     maxValue: 0,
@@ -15,8 +16,40 @@ Page({
     settlementRecords: [],
     settlementMode: 'smart',
     currentUserStats: null,
+    activeCategoryIndex: -1,
     isVip: false,
-    loading: true
+    loading: true,
+    showTeamPlanPopup: false,
+    teamPlan: { transfers: [], totalTransfers: 0, totalAmountText: '0.00' },
+    showMoreStatsPopup: false,
+    memberStatsRows: [],
+    memberChartCategories: [],
+    memberChartSeries: [],
+    dailyChartCategories: [],
+    dailyChartSeries: [],
+    dailyAverageText: '0.00',
+    budgetText: '',
+    budgetUsedPercent: 0,
+    poolBalanceText: '0.00',
+    showPoolPopup: false,
+    poolData: { contributions: [], totalDepositedText: '0.00', totalSpentText: '0.00', balanceText: '0.00' },
+    poolMemberLabels: [],
+    poolMemberIndex: 0,
+    poolAmount: ''
+  },
+
+  onChartItemTap(e) {
+    const index = e.detail && typeof e.detail.index === 'number' ? e.detail.index : -1;
+    this.setData({
+      activeCategoryIndex: index === this.data.activeCategoryIndex ? -1 : index
+    });
+  },
+
+  onCategoryRowTap(e) {
+    const index = Number(e.currentTarget.dataset.index);
+    this.setData({
+      activeCategoryIndex: index === this.data.activeCategoryIndex ? -1 : index
+    });
   },
 
   onBookChange(e) {
@@ -28,7 +61,6 @@ Page({
     if (!bookId) return;
     this.data.bookId = bookId;
 
-    // 会员状态决定是否显示导出按钮
     const profileKey = cache.keys.profile();
     const cachedProfile = cache.get(profileKey);
     if (cachedProfile !== undefined) {
@@ -69,6 +101,34 @@ Page({
       netLabel: cus.net >= 0 ? '应收' : '应付',
     } : null;
 
+    const memberStats = (statsData && statsData.memberStats) ? statsData.memberStats : [];
+    const memberStatsRows = memberStats.map(m => {
+      const net = Number(m.paid || 0) - Number(m.shouldPay || 0);
+      return {
+        memberId: m.memberId,
+        nickname: m.nickname,
+        paidText: formatAmount(m.paid || 0),
+        shouldPayText: formatAmount(m.shouldPay || 0),
+        net,
+        netSign: net >= 0 ? '+' : '-',
+        netAbsText: formatAmount(Math.abs(net))
+      };
+    });
+
+    const memberChartCategories = memberStats.map(m => (m.nickname || '').slice(0, 4));
+    const memberChartSeries = memberStats.length > 0 ? [
+      { name: '已付', color: '#38C172', data: memberStats.map(m => Number(m.paid || 0)) },
+      { name: '应付', color: '#FF6B6B', data: memberStats.map(m => Number(m.shouldPay || 0)) }
+    ] : [];
+
+    const dailyStats = (statsData && statsData.dailyStats) ? statsData.dailyStats : [];
+    const dailyChartCategories = dailyStats.map(d => (d.date || '').slice(5));
+    const dailyChartSeries = dailyStats.length > 0
+      ? [{ name: '日支出', color: '#38C172', data: dailyStats.map(d => Number(d.amount || 0)) }]
+      : [];
+    const members = (book && book.members) || [];
+    const poolMemberLabels = members.map(m => m.name);
+
     this.setData({
       book: book || {},
       totalAmount: formatAmount(total),
@@ -78,6 +138,16 @@ Page({
       settlements: this.formatSettlements(settlementData),
       settlementRecords: this.formatRecords(recordsData),
       currentUserStats,
+      memberStatsRows,
+      memberChartCategories,
+      memberChartSeries,
+      dailyChartCategories,
+      dailyChartSeries,
+      dailyAverageText: formatAmount((statsData && statsData.dailyAverage) || 0),
+      budgetText: statsData && statsData.budget ? formatAmount(statsData.budget) : '',
+      budgetUsedPercent: (statsData && statsData.budgetUsedPercent) || 0,
+      poolBalanceText: formatAmount((statsData && statsData.poolBalance) || 0),
+      poolMemberLabels,
       loading: false
     });
   },
@@ -95,6 +165,7 @@ Page({
         toMemberId: tu.memberId,
         name: fu.nickname ? fu.nickname.charAt(0) : '',
         fullName: fu.nickname || '',
+        toName: tu.nickname || '',
         avatar: fu.avatar || '',
         avatarColor: fu.avatarColor || '',
         desc: s.description || '',
@@ -114,7 +185,6 @@ Page({
     }));
   },
 
-  // 写操作后重新拉取当前模式的方案和记录列表（缓存已在 api.js 中失效）
   reloadSettlements() {
     const { bookId, settlementMode } = this.data;
     return Promise.all([
@@ -133,7 +203,7 @@ Page({
     if (!item || !item.fromMemberId || !item.toMemberId) return;
     wx.showModal({
       title: '标记已还款',
-      content: `确认「${item.fullName}」已向对方转账 ¥${item.amountText}？`,
+      content: `确认「${item.fullName}」已向「${item.toName || '对方'}」转账 ¥${item.amountText}？`,
       success: (res) => {
         if (!res.confirm) return;
         api.createSettlementRecord(this.data.bookId, {
@@ -179,17 +249,180 @@ Page({
     });
   },
 
+  fetchTeamPlan() {
+    return api.getTeamSettlements(this.data.bookId).then(data => {
+      const transfers = ((data && data.transfers) || []).map(t => ({
+        from: t.from,
+        to: t.to,
+        amount: t.amount,
+        amountText: formatAmount(t.amount)
+      }));
+      const teamPlan = {
+        transfers,
+        totalTransfers: (data && data.totalTransfers) || transfers.length,
+        totalAmountText: formatAmount((data && data.totalAmount) || 0)
+      };
+      this.setData({ teamPlan });
+      return teamPlan;
+    });
+  },
+
   onViewTeamPlan() {
-    api.getTeamSettlements(this.data.bookId).then(data => {
-      console.log('Team plan:', data);
-    }).catch(() => {});
+    wx.showLoading({ title: '计算中...' });
+    this.fetchTeamPlan().then(() => {
+      wx.hideLoading();
+      this.setData({ showTeamPlanPopup: true });
+    }).catch(err => {
+      wx.hideLoading();
+      wx.showToast({ title: (err && err.message) || '加载失败', icon: 'none' });
+    });
+  },
+
+  onTeamPlanPopupVisible(e) {
+    this.setData({ showTeamPlanPopup: e.detail.visible });
   },
 
   onShareSettlement() {
+    wx.showActionSheet({
+      itemList: ['复制微信群对账文案', '生成分账海报并保存'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          this.onCopySettlementText();
+        } else if (res.tapIndex === 1) {
+          this.onSaveSettlementPoster();
+        }
+      }
+    });
+  },
+
+  onCopySettlementText() {
+    this.fetchTeamPlan().then(plan => {
+      const title = (this.data.book && this.data.book.title) || '旅行账本';
+      const lines = [
+        `【${title} 分账方案】`,
+        `账本总支出：¥${this.data.totalAmount}`,
+      ];
+      if (plan.transfers.length === 0) {
+        lines.push('所有款项已结清 🎉');
+      } else {
+        plan.transfers.forEach(t => lines.push(`• ${t.from} → ${t.to}：¥${t.amountText}`));
+      }
+      wx.setClipboardData({
+        data: lines.join('\n'),
+        success: () => wx.showToast({ title: '对账文案已复制', icon: 'success' })
+      });
+    }).catch(err => {
+      wx.showToast({ title: (err && err.message) || '获取方案失败', icon: 'none' });
+    });
+  },
+
+  onSaveSettlementPoster() {
+    wx.showLoading({ title: '生成海报中...' });
+    this.fetchTeamPlan()
+      .then(plan => generateSettlementPoster(this, this.data.book, plan.transfers, this.data.totalAmount))
+      .then(filePath => {
+        wx.hideLoading();
+        wx.saveImageToPhotosAlbum({
+          filePath,
+          success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
+          fail: (err) => {
+            if (err && err.errMsg && err.errMsg.indexOf('auth deny') !== -1) {
+              wx.showModal({
+                title: '需要相册权限',
+                content: '请在设置中开启保存图片到相册权限',
+                confirmText: '去设置',
+                success: (m) => { if (m.confirm) wx.openSetting(); }
+              });
+            } else {
+              wx.showToast({ title: '保存失败', icon: 'none' });
+            }
+          }
+        });
+      })
+      .catch(err => {
+        wx.hideLoading();
+        wx.showToast({ title: (err && err.message) || '生成失败', icon: 'none' });
+      });
   },
 
   onMoreStats() {
-    wx.showToast({ title: '更多统计开发中', icon: 'none' });
+    this.setData({ showMoreStatsPopup: true });
+  },
+
+  onMoreStatsPopupVisible(e) {
+    this.setData({ showMoreStatsPopup: e.detail.visible });
+  },
+
+  onCloseMoreStats() {
+    this.setData({ showMoreStatsPopup: false });
+  },
+
+  loadPoolData() {
+    return api.getPool(this.data.bookId).then(data => {
+      const contributions = ((data && data.contributions) || []).map(c => ({
+        ...c,
+        amountText: formatAmount(Math.abs(c.amount))
+      }));
+      this.setData({
+        poolBalanceText: formatAmount((data && data.balance) || 0),
+        poolData: {
+          contributions,
+          totalDepositedText: formatAmount((data && data.totalDeposited) || 0),
+          totalSpentText: formatAmount((data && data.totalSpent) || 0),
+          balanceText: formatAmount((data && data.balance) || 0)
+        }
+      });
+    });
+  },
+
+  onOpenPoolPopup() {
+    this.loadPoolData().then(() => {
+      this.setData({ showPoolPopup: true, poolAmount: '' });
+    }).catch(err => {
+      wx.showToast({ title: (err && err.message) || '加载失败', icon: 'none' });
+    });
+  },
+
+  onPoolPopupVisible(e) {
+    this.setData({ showPoolPopup: e.detail.visible });
+  },
+
+  onPoolMemberChange(e) {
+    this.setData({ poolMemberIndex: Number(e.detail.value) || 0 });
+  },
+
+  onPoolAmountInput(e) {
+    this.setData({ poolAmount: e.detail.value });
+  },
+
+  onAddPoolContribution() {
+    const members = (this.data.book && this.data.book.members) || [];
+    const member = members[this.data.poolMemberIndex];
+    const amount = parseFloat(this.data.poolAmount);
+    if (!member) {
+      wx.showToast({ title: '请选择成员', icon: 'none' });
+      return;
+    }
+    if (!Number.isFinite(amount) || amount === 0) {
+      wx.showToast({ title: '请输入非零金额', icon: 'none' });
+      return;
+    }
+    api.createPoolContribution(this.data.bookId, { memberId: member.id, amount })
+      .then(() => this.loadPoolData())
+      .then(() => this.reloadSettlements())
+      .then(() => {
+        this.setData({ poolAmount: '' });
+        wx.showToast({ title: '已入账', icon: 'success' });
+      })
+      .catch(err => wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' }));
+  },
+
+  onDeletePoolContribution(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    api.deletePoolContribution(this.data.bookId, id)
+      .then(() => this.loadPoolData())
+      .then(() => this.reloadSettlements())
+      .catch(err => wx.showToast({ title: (err && err.message) || '删除失败', icon: 'none' }));
   },
 
   onExportExcel() {

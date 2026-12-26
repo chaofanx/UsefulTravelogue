@@ -3,10 +3,10 @@
   <nav-bar leftArrow frosted background="transparent" color="#fff" placeholder="{{false}}">
     <view slot="right" class="header-actions">
       <view class="action-btn" bindtap="onVip">
-        <app-icon class="action-icon" name="vip" size="{{34}}" color="#ffffff" />
+        <t-icon name="user-vip" size="34rpx" color="#ffffff" />
       </view>
       <view class="action-btn" bindtap="onOpenSetting">
-        <app-icon class="action-icon" name="settings" size="{{34}}" color="#ffffff" />
+        <t-icon name="setting" size="34rpx" color="#ffffff" />
       </view>
     </view>
   </nav-bar>
@@ -22,7 +22,7 @@
           <text wx:if="{{book.startDate}}">{{book.startDate}} 至 {{book.endDate}}</text>
           <text wx:else>{{book.date}}</text>
           <text> · 与{{memberCount}}位朋友一起</text>
-          <text wx:if="{{book.ended}}" class="ended-tag">已结束</text>
+          <t-tag wx:if="{{book.ended}}" size="small" variant="light" class="ended-t-tag">已结束</t-tag>
         </view>
         <view class="header-members" bindtap="onMemberTap">
           <member-avatars members="{{book.members}}" maxShow="{{4}}" aliases="{{memberAliases}}" />
@@ -38,38 +38,25 @@
       </view>
       <view class="popup-title">账本设置</view>
 
-      <view class="setting-list">
-        <view class="setting-item" bindtap="onChangeCover">
-          <text class="setting-label">更换账本封面</text>
-          <app-icon class="setting-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-        </view>
-
-        <view class="setting-item" bindtap="onChangeName">
-          <text class="setting-label">更换账本名称</text>
-          <view class="setting-value-row">
-            <text class="setting-value">{{book.title}}</text>
-            <app-icon class="setting-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-          </view>
-        </view>
-
-        <view class="setting-item" bindtap="onChangeRange">
-          <text class="setting-label">旅行范围</text>
-          <view class="setting-value-row">
-            <text class="setting-value">{{book.startDate ? book.startDate + ' 至 ' + book.endDate : '未设置，请补填'}}</text>
-            <app-icon class="setting-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-          </view>
-        </view>
-
-        <view class="setting-item" bindtap="onAddMember">
-          <text class="setting-label">增加成员</text>
-          <app-icon class="setting-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-        </view>
-
-        <view class="setting-item setting-danger" wx:if="{{isCreator}}" bindtap="onDisbandBook">
-          <text class="setting-label danger-text">解散账本</text>
-          <app-icon class="setting-arrow" name="chevron-right" size="{{32}}" color="#FF6B6B" />
-        </view>
-      </view>
+      <t-cell-group>
+        <t-cell title="更换账本封面" arrow hover bind:tap="onChangeCover" />
+        <t-cell title="更换账本名称" note="{{book.title}}" arrow hover bind:tap="onChangeName" />
+        <t-cell
+          title="旅行范围"
+          note="{{book.startDate ? book.startDate + ' 至 ' + book.endDate : '未设置，请补填'}}"
+          arrow
+          hover
+          bind:tap="onChangeRange"
+        />
+        <t-cell title="增加成员" arrow hover bind:tap="onAddMember" />
+        <t-cell title="预算与基准币种" note="{{book.budget ? ('预算 ' + book.budget + ' ' + (book.baseCurrency || 'CNY')) : (book.baseCurrency || 'CNY')}}" arrow hover bind:tap="onOpenBudgetPopup" />
+        <t-cell title="行前清单" arrow hover bind:tap="onOpenPacking" />
+        <t-cell title="操作动态" arrow hover bind:tap="onOpenAuditLogs" />
+        <t-cell wx:if="{{isCreator}}" title="重置邀请链接" arrow hover bind:tap="onResetInviteCode" />
+        <t-cell wx:if="{{isCreator}}" title="{{book.isLocked ? '解除结账锁定' : '结账锁定账本'}}" arrow hover bind:tap="onToggleLock" />
+        <t-cell wx:if="{{!isCreator}}" title="退出账本" arrow hover t-class-title="danger-text" bind:tap="onLeaveBook" />
+        <t-cell wx:if="{{isCreator}}" title="解散账本" arrow hover t-class-title="danger-text" bind:tap="onDisbandBook" />
+      </t-cell-group>
     </view>
   </t-popup>
 
@@ -91,36 +78,24 @@
         <text class="name-count">{{editName.length}}/8</text>
       </view>
       <view class="popup-footer">
-        <view class="footer-btn cancel-btn" bindtap="onCancelRename">取消</view>
-        <view class="footer-btn confirm-btn" bindtap="onConfirmRename">确定</view>
+        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelRename">取消</t-button>
+        <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmRename">确定</t-button>
       </view>
     </view>
   </t-popup>
 
-  <t-popup visible="{{showRangePopup}}" placement="bottom" bind:visible-change="onRangePopupVisible">
-    <view class="rename-popup">
-      <view class="popup-handle">
-        <view class="handle-bar"></view>
-      </view>
-      <view class="popup-title">旅行范围</view>
-      <picker mode="date" value="{{editStart}}" bindchange="onEditStartChange">
-        <view class="range-picker">
-          <text class="range-label">开始日期</text>
-          <text class="{{editStart ? '' : 'range-placeholder'}}">{{editStart || '请选择'}}</text>
-        </view>
-      </picker>
-      <picker mode="date" value="{{editEnd}}" start="{{editStart}}" bindchange="onEditEndChange">
-        <view class="range-picker">
-          <text class="range-label">结束日期</text>
-          <text class="{{editEnd ? '' : 'range-placeholder'}}">{{editEnd || '请选择'}}</text>
-        </view>
-      </picker>
-      <view class="popup-footer">
-        <view class="footer-btn cancel-btn" bindtap="onCancelRange">取消</view>
-        <view class="footer-btn confirm-btn" bindtap="onConfirmRange">确定</view>
-      </view>
-    </view>
-  </t-popup>
+  <t-calendar
+    visible="{{showRangePopup}}"
+    type="range"
+    allow-same-day="{{true}}"
+    confirm-btn="确定"
+    title="设置旅行范围"
+    min-date="{{calMinDate}}"
+    max-date="{{calMaxDate}}"
+    value="{{calValue}}"
+    bind:confirm="onRangeCalendarConfirm"
+    bind:close="onCancelRange"
+  />
 
   <t-popup visible="{{showAddMemberPopup}}" placement="bottom" bind:visible-change="onAddMemberPopupVisible">
     <view class="add-member-popup">
@@ -140,16 +115,16 @@
             focus="{{showAddMemberPopup}}"
           />
         </view>
-        <view class="add-btn" bindtap="onConfirmAddMember">添加</view>
+        <t-button theme="primary" size="medium" bind:tap="onConfirmAddMember">添加</t-button>
       </view>
-      <button class="invite-btn" open-type="share">邀请微信好友</button>
+      <t-button theme="primary" variant="outline" block open-type="share" class="invite-t-btn">邀请微信好友</t-button>
       <view class="current-members" wx:if="{{book.members.length > 0}}">
-        <text class="members-tip">当前成员（点击"×"移除，{{isCreator ? '下方设置别名' : '仅创建者可设置别名'}}）：</text>
+        <text class="members-tip">当前成员（{{isCreator ? '点击"×"移除，下方设置别名' : '仅创建者可管理成员'}}）：</text>
         <view class="member-alias-list">
           <view class="alias-row" wx:for="{{book.members}}" wx:key="id">
             <view class="member-tag">
               <text>{{item.name}}</text>
-              <app-icon class="tag-remove" wx:if="{{index > 0}}" data-id="{{item.id}}" bindtap="onRemoveMember" name="close" size="{{26}}" color="#a6a6a6" />
+              <t-icon class="tag-remove icon-muted" wx:if="{{isCreator && index > 0}}" data-id="{{item.id}}" bindtap="onRemoveMember" name="close" size="26rpx" />
             </view>
             <input
               wx:if="{{isCreator}}"
@@ -167,10 +142,65 @@
             >恢复</text>
           </view>
         </view>
-        <view class="save-aliases-btn" wx:if="{{isCreator}}" bindtap="onSaveAliases">
-          <text>保存别名</text>
+        <t-button wx:if="{{isCreator}}" theme="primary" block size="medium" class="save-aliases-t-btn" bind:tap="onSaveAliases">保存别名</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 预算、基准币种与自定义分类弹层 -->
+  <t-popup visible="{{showBudgetPopup}}" placement="bottom" bind:visible-change="onBudgetPopupVisible">
+    <view class="rename-popup">
+      <view class="popup-handle"><view class="handle-bar"></view></view>
+      <view class="popup-title">预算与基准币种</view>
+      <view class="form-item">
+        <view class="form-label">总预算（留空或 0 表示不限制）</view>
+        <view class="name-input-wrap">
+          <input class="name-input num-font" type="digit" placeholder="输入总预算金额" value="{{editBudget}}" bindinput="onEditBudgetInput" />
         </view>
       </view>
+      <view class="form-item">
+        <view class="form-label">账本基准币种</view>
+        <picker range="{{baseCurrencyOptions}}" value="{{baseCurrencyIndex}}" bindchange="onBaseCurrencyChange">
+          <view class="range-picker">
+            <text class="range-label">当前币种</text>
+            <text>{{baseCurrencyOptions[baseCurrencyIndex] || 'CNY'}}</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <view class="form-label">自定义分类</view>
+        <view class="member-input-row">
+          <view class="name-input-wrap">
+            <input class="name-input" placeholder="如「伴手礼」（最多6字）" maxlength="6" value="{{newCustomCat}}" bindinput="onCustomCatInput" />
+          </view>
+          <t-button size="small" theme="primary" bind:tap="onAddCustomCat">添加</t-button>
+        </view>
+        <view class="member-tags" wx:if="{{editCustomCats.length > 0}}">
+          <view class="member-tag" wx:for="{{editCustomCats}}" wx:key="name">
+            <text>{{item.icon}} {{item.name}}</text>
+            <t-icon class="tag-remove icon-muted" name="close" size="24rpx" data-name="{{item.name}}" bindtap="onRemoveCustomCat" />
+          </view>
+        </view>
+      </view>
+      <view class="popup-footer">
+        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelBudget">取消</t-button>
+        <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmBudget">保存</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- 操作动态弹层 -->
+  <t-popup visible="{{showAuditPopup}}" placement="bottom" bind:visible-change="onAuditPopupVisible">
+    <view class="rename-popup">
+      <view class="popup-handle"><view class="handle-bar"></view></view>
+      <view class="popup-title">操作动态</view>
+      <scroll-view scroll-y class="audit-scroll">
+        <view class="audit-row" wx:for="{{auditLogs}}" wx:key="id">
+          <text class="audit-summary">{{item.actorName}} {{item.summary}}</text>
+          <text class="audit-time">{{item.createdAtText}}</text>
+        </view>
+        <t-empty wx:if="{{auditLogs.length === 0}}" icon="history" description="暂无操作动态" />
+      </scroll-view>
     </view>
   </t-popup>
 </view>

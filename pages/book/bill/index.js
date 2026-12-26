@@ -1,8 +1,30 @@
 const api = require('../../../utils/api');
 const cache = require('../../../utils/cache');
 const { generateShareImage } = require('../../../utils/shareImage');
-const { dateToStr, clampDate } = require('../../../utils/util');
+const { dateToStr, clampDate, formatAmount } = require('../../../utils/util');
 const { parseBookId, switchBookTab, inviteShare } = require('../../../utils/bookPage');
+
+function mergeBillGroups(existing, incoming) {
+  const map = new Map();
+  (existing || []).forEach(g => map.set(g.date, { ...g, bills: [...(g.bills || [])] }));
+  (incoming || []).forEach(g => {
+    if (map.has(g.date)) {
+      const target = map.get(g.date);
+      const seen = new Set(target.bills.map(b => b.id));
+      (g.bills || []).forEach(b => {
+        if (!seen.has(b.id)) target.bills.push(b);
+      });
+      target.totalOut = Number((Number(target.totalOut || 0) + Number(g.totalOut || 0)).toFixed(2));
+    } else {
+      map.set(g.date, { ...g, bills: [...(g.bills || [])] });
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+function countBills(groups) {
+  return (groups || []).reduce((acc, g) => acc + ((g.bills && g.bills.length) || 0), 0);
+}
 
 Page({
   data: {
@@ -10,6 +32,26 @@ Page({
     book: {},
     groupedBills: [],
     loading: true,
+    loadingMore: false,
+    page: 1,
+    pageSize: 30,
+    hasMore: false,
+    totalBills: 0,
+    loadedCount: 0,
+    filteredTotalText: '0.00',
+    filterCategory: '',
+    filterPayerId: 0,
+    filterPayerLabel: '付款人',
+    payerFilterLabels: ['全部付款人'],
+    payerFilterIndex: 0,
+    filterKeyword: '',
+    hasActiveFilter: false,
+    skeletonRows: [
+      [{ width: '35%', height: '28rpx' }],
+      [{ width: '100%', height: '84rpx', borderRadius: '16rpx' }],
+      [{ width: '100%', height: '84rpx', borderRadius: '16rpx' }],
+      [{ width: '100%', height: '84rpx', borderRadius: '16rpx' }]
+    ],
     memberAliases: {},
     isVip: false,
     otherEmojis: [],
@@ -34,6 +76,20 @@ Page({
     formDate: '',
     formIcon: '',
     formExclude: false,
+    formSplitType: 'equal',
+    formSplitDetails: {},
+    splitDetailHint: '',
+    formReceiptImage: '',
+    formScheduleId: null,
+    splitTypeOptions: [
+      { key: 'equal', label: '均分' },
+      { key: 'exact', label: '按金额' },
+      { key: 'shares', label: '按份数' },
+      { key: 'percentage', label: '按比例' },
+      { key: 'pool', label: '公费' }
+    ],
+    allCategories: [],
+    budgetInfo: null,
     todayStr: '',
     minDateStr: '',
     maxDateStr: '',
@@ -55,6 +111,13 @@ Page({
     const bookId = parseBookId(options.id);
     if (!bookId) return;
     this.data.bookId = bookId;
+    this._pendingSchedulePrefill = options.scheduleId
+      ? {
+          scheduleId: Number(options.scheduleId),
+          date: options.scheduleDate || '',
+          location: decodeURIComponent(options.scheduleLocation || '')
+        }
+      : null;
     this.loadData();
     this.loadVipAndEmojis();
   },
@@ -106,18 +169,165 @@ Page({
 
   loadData() {
     const bookId = this.data.bookId;
-    cache.load(this, [
-      { key: cache.keys.book(bookId), fetch: () => api.getBook(bookId) },
-      { key: cache.keys.bills(bookId), fetch: () => api.getBills(bookId) }
-    ], (book, billsData) => this.applyData(book, billsData));
+    const hasFilter = !!(this.data.filterCategory || this.data.filterPayerId || (this.data.filterKeyword || '').trim());
+    if (!hasFilter) {
+      cache.load(this, [
+        { key: cache.keys.book(bookId), fetch: () => api.getBook(bookId) },
+        { key: cache.keys.bills(bookId), fetch: () => api.getBills(bookId, { page: 1, size: this.data.pageSize }) }
+      ], (book, billsData) => this.applyData(book, billsData, false));
+      return;
+    }
+    this.setData({ loading: true });
+    this.fetchFilteredBills(1, false);
   },
 
-  applyData(book, billsData) {
+  fetchFilteredBills(page, append) {
+    const { bookId, pageSize, filterCategory, filterPayerId, filterKeyword } = this.data;
+    const params = { page, size: pageSize };
+    if (filterCategory) params.category = filterCategory;
+    if (filterPayerId) params.payerMemberId = filterPayerId;
+    if ((filterKeyword || '').trim()) params.keyword = filterKeyword.trim();
+    if (append) this.setData({ loadingMore: true });
+
+    return api.getBills(bookId, params).then(billsData => {
+      this.applyData(this.data.book, billsData, append);
+    }).catch(err => {
+      this.setData({ loading: false, loadingMore: false });
+      wx.showToast({ title: (err && err.message) || '加载失败', icon: 'none' });
+    });
+  },
+
+  applyData(book, billsData, append) {
     const members = (book && book.members) ? book.members : [];
     const memberAliases = (book && book.memberAliases) ? book.memberAliases : {};
-    const groupedBills = (billsData && billsData.groups) ? billsData.groups : [];
-    this.setData({ book: book || {}, groupedBills, members, memberAliases, loading: false });
+    const incomingGroups = (billsData && billsData.groups) ? billsData.groups : [];
+    const groupedBills = append
+      ? mergeBillGroups(this.data.groupedBills, incomingGroups)
+      : incomingGroups;
+    const totalBills = (billsData && typeof billsData.total === 'number')
+      ? billsData.total
+      : countBills(groupedBills);
+    const hasMore = !!(billsData && billsData.hasMore);
+    const page = (billsData && billsData.page) || 1;
+    const filteredTotalText = formatAmount((billsData && billsData.totalAmount) || 0);
+    const payerFilterLabels = ['全部付款人', ...members.map(m => memberAliases[m.name] || m.name)];
+    const hasActiveFilter = !!(this.data.filterCategory || this.data.filterPayerId || (this.data.filterKeyword || '').trim());
+
+    const customCats = ((book && book.customCategories) || []).map(c => ({
+      name: c.name,
+      icon: c.icon || '📦',
+      isCustom: true
+    }));
+    const allCategories = [...this.data.categories, ...customCats];
+
+    let budgetInfo = null;
+    if (book && book.budget > 0) {
+      const totalAmt = Number((billsData && billsData.totalAmount) || (book && book.totalAmount) || 0);
+      const pct = Number(((totalAmt / Number(book.budget)) * 100).toFixed(1));
+      budgetInfo = {
+        budgetText: formatAmount(book.budget),
+        percent: pct,
+        widthPercent: Math.min(pct, 100),
+        level: pct > 100 ? 'danger' : (pct >= 80 ? 'warning' : 'normal')
+      };
+    }
+
+    this.setData({
+      book: book || {},
+      groupedBills,
+      members,
+      memberAliases,
+      allCategories,
+      budgetInfo,
+      payerFilterLabels,
+      totalBills,
+      loadedCount: countBills(groupedBills),
+      hasMore,
+      page,
+      filteredTotalText,
+      hasActiveFilter,
+      loading: false,
+      loadingMore: false
+    });
     this.refreshShareImage();
+
+    if (this._pendingSchedulePrefill && !book.isLocked) {
+      const pf = this._pendingSchedulePrefill;
+      this._pendingSchedulePrefill = null;
+      this.resetForm();
+      this.setData({
+        showFormPopup: true,
+        formScheduleId: pf.scheduleId,
+        formDate: pf.date || this.data.formDate,
+        formRemark: pf.location ? `${pf.location}` : ''
+      });
+    }
+  },
+
+  onFilterCategoryTap(e) {
+    const filterCategory = e.currentTarget.dataset.category || '';
+    this.setData({ filterCategory, hasActiveFilter: !!(filterCategory || this.data.filterPayerId || this.data.filterKeyword.trim()) });
+    this.fetchFilteredBills(1, false);
+  },
+
+  onPayerFilterChange(e) {
+    const idx = Number(e.detail.value) || 0;
+    const member = idx > 0 ? this.data.members[idx - 1] : null;
+    const filterPayerId = member ? member.id : 0;
+    const filterPayerLabel = member ? (this.data.memberAliases[member.name] || member.name) : '付款人';
+    this.setData({
+      payerFilterIndex: idx,
+      filterPayerId,
+      filterPayerLabel,
+      hasActiveFilter: !!(this.data.filterCategory || filterPayerId || this.data.filterKeyword.trim())
+    });
+    this.fetchFilteredBills(1, false);
+  },
+
+  onKeywordInput(e) {
+    const filterKeyword = e.detail.value || '';
+    this.setData({
+      filterKeyword,
+      hasActiveFilter: !!(this.data.filterCategory || this.data.filterPayerId || filterKeyword.trim())
+    });
+    if (this._searchTimer) clearTimeout(this._searchTimer);
+    this._searchTimer = setTimeout(() => this.fetchFilteredBills(1, false), 300);
+  },
+
+  onKeywordConfirm() {
+    if (this._searchTimer) clearTimeout(this._searchTimer);
+    this.fetchFilteredBills(1, false);
+  },
+
+  onClearKeyword() {
+    if (this._searchTimer) clearTimeout(this._searchTimer);
+    this.setData({
+      filterKeyword: '',
+      hasActiveFilter: !!(this.data.filterCategory || this.data.filterPayerId)
+    });
+    this.fetchFilteredBills(1, false);
+  },
+
+  onResetFilters() {
+    if (this._searchTimer) clearTimeout(this._searchTimer);
+    this.setData({
+      filterCategory: '',
+      filterPayerId: 0,
+      filterPayerLabel: '付款人',
+      payerFilterIndex: 0,
+      filterKeyword: '',
+      hasActiveFilter: false
+    });
+    this.loadData();
+  },
+
+  onLoadMore() {
+    if (this.data.loadingMore || !this.data.hasMore) return;
+    this.fetchFilteredBills(this.data.page + 1, true);
+  },
+
+  onReachBottom() {
+    this.onLoadMore();
   },
 
   onBookChange(e) {
@@ -204,11 +414,17 @@ Page({
     const todayStr = dateToStr(now);
     const yesterdayStr = dateToStr(new Date(now.getTime() - 86400000));
     const { startDate: minDateStr = '', endDate: maxDateStr = '' } = this.data.book || {};
+    let defaultCurrency = 'CNY';
+    try {
+      defaultCurrency = wx.getStorageSync('defaultCurrency') || 'CNY';
+    } catch (e) {}
+    const currencyIndex = Math.max(0, this.data.currencies.findIndex(c => c.code === defaultCurrency));
+    const resolvedCurrency = this.data.currencies[currencyIndex] ? this.data.currencies[currencyIndex].code : 'CNY';
     this.setData({
       editingId: null,
       formAmount: '',
-      formCurrency: 'CNY',
-      currencyIndex: 0,
+      formCurrency: resolvedCurrency,
+      currencyIndex,
       editRate: 0,
       editCurrency: '',
       formCategory: '',
@@ -219,6 +435,11 @@ Page({
       formDate: clampDate(todayStr, minDateStr, maxDateStr),
       formIcon: '',
       formExclude: false,
+      formSplitType: 'equal',
+      formSplitDetails: {},
+      splitDetailHint: '',
+      formReceiptImage: '',
+      formScheduleId: null,
       todayStr,
       yesterdayStr,
       minDateStr,
@@ -234,6 +455,14 @@ Page({
 
   onBillTap(e) {
     const bill = e.detail.bill;
+    if (this.data.book && this.data.book.isLocked) {
+      if (bill && bill.receiptImage) {
+        wx.previewImage({ urls: [bill.receiptImage] });
+      } else {
+        wx.showToast({ title: '账本已结账锁定，仅可查看', icon: 'none' });
+      }
+      return;
+    }
     let participants = bill.splitMemberIds;
     if (!participants || participants.length === 0) {
       participants = (bill.splitParticipants && bill.splitParticipants.length > 0)
@@ -264,6 +493,11 @@ Page({
       formDate: bill.date || todayStr,
       formIcon: customIcon,
       formExclude: !!bill.excludeFromSplit,
+      formSplitType: bill.splitType || 'equal',
+      formSplitDetails: bill.splitDetails ? { ...bill.splitDetails } : {},
+      splitDetailHint: '',
+      formReceiptImage: bill.receiptImage || '',
+      formScheduleId: bill.scheduleId || null,
       todayStr,
       yesterdayStr,
       minDateStr,
@@ -309,6 +543,81 @@ Page({
     this.setData({ formExclude: !!e.detail.value });
   },
 
+  onSplitTypeTap(e) {
+    const formSplitType = e.currentTarget.dataset.type || 'equal';
+    this.setData({ formSplitType });
+    this.refreshSplitHint();
+  },
+
+  onSplitDetailInput(e) {
+    const id = String(e.currentTarget.dataset.id);
+    const val = e.detail.value;
+    const details = { ...this.data.formSplitDetails };
+    if (val === '') {
+      delete details[id];
+    } else {
+      details[id] = val;
+    }
+    this.setData({ formSplitDetails: details });
+    this.refreshSplitHint();
+  },
+
+  refreshSplitHint() {
+    const { formSplitType, formSplitDetails, formParticipants, formAmount } = this.data;
+    if (formSplitType !== 'exact' && formSplitType !== 'percentage' && formSplitType !== 'shares') {
+      this.setData({ splitDetailHint: '' });
+      return;
+    }
+    const sum = formParticipants.reduce((acc, id) => {
+      const v = parseFloat(formSplitDetails[String(id)]);
+      return acc + (Number.isFinite(v) && v > 0 ? v : 0);
+    }, 0);
+    if (formSplitType === 'exact') {
+      const total = parseFloat(formAmount) || 0;
+      const diff = Number((total - sum).toFixed(2));
+      this.setData({
+        splitDetailHint: diff === 0 ? '金额已分配完毕' : `已分配 ${sum.toFixed(2)}，剩余 ${diff.toFixed(2)}`
+      });
+    } else if (formSplitType === 'percentage') {
+      const diff = Number((100 - sum).toFixed(2));
+      this.setData({
+        splitDetailHint: diff === 0 ? '比例合计 100%' : `已分配 ${sum.toFixed(2)}%，剩余 ${diff.toFixed(2)}%`
+      });
+    } else {
+      this.setData({ splitDetailHint: `合计 ${sum} 份` });
+    }
+  },
+
+  onChooseReceipt() {
+    const that = this;
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      success(res) {
+        const tempFilePath = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传凭证...', mask: true });
+        api.uploadFile(tempFilePath).then(url => {
+          wx.hideLoading();
+          that.setData({ formReceiptImage: url });
+        }).catch(err => {
+          wx.hideLoading();
+          wx.showToast({ title: (err && err.message) || '上传失败', icon: 'none' });
+        });
+      }
+    });
+  },
+
+  onPreviewReceipt() {
+    if (this.data.formReceiptImage) {
+      wx.previewImage({ urls: [this.data.formReceiptImage] });
+    }
+  },
+
+  onRemoveReceipt() {
+    this.setData({ formReceiptImage: '' });
+  },
+
   onPayerTap(e) {
     this.setData({ formPayerId: e.currentTarget.dataset.id });
   },
@@ -328,6 +637,25 @@ Page({
     });
   },
 
+  onSelectAllParticipants() {
+    const participants = this.data.members.map(m => m.id);
+    this.setData({
+      formParticipants: participants,
+      participantMap: this.buildParticipantMap(participants)
+    });
+  },
+
+  onSelectOnlyMe() {
+    const meId = getApp().globalData.userInfo?.id;
+    const myMember = this.data.members.find(m => m.userId === meId) || this.data.members[0];
+    if (!myMember) return;
+    const participants = [myMember.id];
+    this.setData({
+      formParticipants: participants,
+      participantMap: this.buildParticipantMap(participants)
+    });
+  },
+
   onRemarkInput(e) {
     this.setData({ formRemark: e.detail.value });
   },
@@ -339,7 +667,8 @@ Page({
   onConfirmBill() {
     const {
       formAmount, formCurrency, formCategory, formPayerId, formParticipants, formRemark,
-      formDate, formIcon, formExclude, isVip, editingId, bookId
+      formDate, formIcon, formExclude, isVip, editingId, bookId,
+      formSplitType, formSplitDetails, formReceiptImage, formScheduleId
     } = this.data;
     if (!formAmount || parseFloat(formAmount) <= 0) {
       wx.showToast({ title: '请输入金额', icon: 'none' });
@@ -349,7 +678,7 @@ Page({
       wx.showToast({ title: '请选择分类', icon: 'none' });
       return;
     }
-    if (!formPayerId) {
+    if (formSplitType !== 'pool' && !formPayerId) {
       wx.showToast({ title: '请选择付款人', icon: 'none' });
       return;
     }
@@ -365,17 +694,32 @@ Page({
       category: formCategory,
       amount: parseFloat(formAmount),
       currency: formCurrency,
-      payerMemberId: formPayerId,
       date: formDate || dateToStr(now),
       time: timeStr,
+      splitType: formSplitType || 'equal',
       splitMemberIds: formParticipants,
+      remark: formRemark || '',
+      receiptImage: formReceiptImage || '',
     };
+    if (formSplitType !== 'pool') {
+      billData.payerMemberId = formPayerId;
+    }
+    if (formScheduleId) {
+      billData.scheduleId = formScheduleId;
+    }
+    if (formSplitType === 'exact' || formSplitType === 'shares' || formSplitType === 'percentage') {
+      const details = {};
+      formParticipants.forEach(id => {
+        const val = parseFloat(formSplitDetails[String(id)]);
+        if (Number.isFinite(val) && val > 0) details[String(id)] = val;
+      });
+      billData.splitDetails = details;
+    }
     if (formCategory === '其他' && formIcon) {
       billData.icon = formIcon;
     }
-    // 备注与不计入分账为高级会员功能，普通用户不携带这些字段
+    // 不计入分账为高级会员功能，普通用户不携带该字段
     if (isVip) {
-      billData.remark = formRemark || '';
       billData.excludeFromSplit = formExclude;
     }
 

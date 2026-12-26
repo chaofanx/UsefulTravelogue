@@ -1,6 +1,6 @@
 {
   "usingComponents": {
-    "t-navbar": "tdesign-miniprogram/navbar/navbar"
+    "poster-canvas": "/components/poster-canvas/index"
   },
   "navigationBarTitleText": "行程票根",
   "navigationStyle": "custom"

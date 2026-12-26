@@ -1,11 +1,12 @@
 <view class="page-index">
-  <!-- 隐藏画布：用于绘制分享封面图（Skyline 下 canvas 不能移出渲染树，用透明隐藏） -->
+  <!-- 声明式海报渲染器（优先 wxml-to-canvas，失败回退下方 Canvas 2D） -->
+  <poster-canvas id="posterCanvas" width="{{500}}" height="{{400}}" />
   <canvas type="2d" id="shareCanvas" class="share-canvas" />
 
   <view class="top-section" style="padding-top: calc({{statusBarHeight}}px + 24rpx);">
     <view class="brand-area">
       <view class="brand-logo">
-        <app-icon class="logo-icon" name="plane" size="{{56}}" color="#ffffff" />
+        <t-icon name="flight-takeoff" size="56rpx" color="#ffffff" />
       </view>
       <view class="brand-text">
         <view class="brand-name">好用旅记</view>
@@ -16,15 +17,19 @@
 
   <view class="action-section">
     <view class="create-btn" bindtap="onCreateBook">
-      <app-icon class="create-icon" name="plus" size="{{40}}" color="#ffffff" />
+      <t-icon class="create-icon" name="add" size="40rpx" color="#ffffff" />
       <text class="create-text">新建账本</text>
     </view>
-    <view class="profile-btn" bindtap="onProfile">
-      <app-icon class="profile-icon" name="user" size="{{44}}" color="#38C172" />
+    <view class="profile-btn card-surface" bindtap="onProfile">
+      <t-icon name="user" size="44rpx" color="#38C172" />
     </view>
   </view>
 
-  <view class="book-list" wx:if="{{books.length > 0}}">
+  <view wx:if="{{loading && books.length === 0}}" class="skeleton-wrap">
+    <t-skeleton theme="image" animation="gradient" rowCol="{{skeletonRows}}" loading="{{true}}" />
+  </view>
+
+  <view class="book-list" wx:elif="{{books.length > 0}}">
     <view class="section-title-wrap">
       <text class="section-title">我的账本</text>
       <text class="section-count">{{books.length}}个</text>
@@ -37,8 +42,7 @@
   </view>
 
   <view class="empty-state" wx:else>
-    <app-icon class="empty-icon" name="notebook" size="{{96}}" color="#c5c5c5" />
-    <text class="empty-text">还没有账本，点击上方新建吧</text>
+    <t-empty icon="book" description="还没有账本，点击上方新建吧" />
   </view>
 
   <view class="bottom-section">
@@ -75,18 +79,12 @@
 
         <view class="form-item">
           <view class="form-label">旅行日期</view>
-          <view class="date-range-row">
-            <picker class="date-picker-item" mode="date" value="{{newBookStartDate}}" bindchange="onStartDateChange">
-              <view class="date-picker-box">
-                <text class="{{newBookStartDate ? 'date-value' : 'date-placeholder'}}">{{newBookStartDate || '开始日期'}}</text>
-              </view>
-            </picker>
-            <text class="date-range-sep">至</text>
-            <picker class="date-picker-item" mode="date" value="{{newBookEndDate}}" start="{{newBookStartDate}}" bindchange="onEndDateChange">
-              <view class="date-picker-box">
-                <text class="{{newBookEndDate ? 'date-value' : 'date-placeholder'}}">{{newBookEndDate || '结束日期'}}</text>
-              </view>
-            </picker>
+          <view class="date-picker-box" bindtap="onOpenCalendar">
+            <t-icon name="calendar" size="36rpx" color="#38C172" />
+            <text class="date-range-text {{newBookStartDate ? 'date-value' : 'date-placeholder'}}">
+              {{newBookStartDate && newBookEndDate ? (newBookStartDate + ' 至 ' + newBookEndDate) : '点击选择旅行日期范围'}}
+            </text>
+            <t-icon class="icon-muted" name="chevron-right" size="32rpx" />
           </view>
         </view>
 
@@ -100,7 +98,7 @@
               </view>
             </block>
             <block wx:else>
-              <app-icon class="upload-icon" name="camera" size="{{56}}" color="#a6a6a6" />
+              <t-icon class="upload-icon icon-muted" name="camera" size="56rpx" />
               <text class="upload-text">点击上传封面</text>
             </block>
           </view>
@@ -115,7 +113,7 @@
                 data-color="{{item}}"
                 bindtap="onColorPick"
               >
-                <app-icon wx:if="{{newBookColor === item}}" class="check-icon" name="check" size="{{28}}" color="#ffffff" />
+                <t-icon wx:if="{{newBookColor === item}}" name="check" size="28rpx" color="#ffffff" />
               </view>
             </view>
           </view>
@@ -129,11 +127,23 @@
           block
           disabled="{{!newBookName || !newBookStartDate || !newBookEndDate}}"
           bind:tap="onConfirmCreateBook"
-          style="background-color: var(--travel-brand, #38C172); border-color: var(--travel-brand, #38C172);"
         >
           完成
         </t-button>
       </view>
     </view>
   </t-popup>
+
+  <t-calendar
+    visible="{{showCalendar}}"
+    type="range"
+    allow-same-day="{{true}}"
+    confirm-btn="确认"
+    title="选择旅行日期"
+    min-date="{{calMinDate}}"
+    max-date="{{calMaxDate}}"
+    value="{{calValue}}"
+    bind:confirm="onCalendarConfirm"
+    bind:close="onCalendarClose"
+  />
 </view>

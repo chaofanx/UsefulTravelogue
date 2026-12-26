@@ -3,12 +3,13 @@ const cache = require('../../utils/cache');
 const { parseBookId } = require('../../utils/bookPage');
 
 Page({
-  data: { book: {}, loading: true, isInvited: false, isMember: true },
+  data: { book: {}, loading: true, isInvited: false, isMember: true, inviteCode: '' },
 
   onLoad(options) {
     const id = parseBookId(options.id);
     if (!id) return;
-    this.setData({ isInvited: !!options.invite });
+    const inviteCode = decodeURIComponent(options.inviteCode || '');
+    this.setData({ isInvited: !!options.invite, inviteCode });
     // 被邀请的好友可能首次打开、登录尚未完成：先确保登录态就绪再加载账本
     if (api.hasToken()) {
       this.loadBook(id);
@@ -24,18 +25,28 @@ Page({
 
   loadBook(id) {
     const bookId = id || this.data.book.id;
+    const inviteCode = this.data.inviteCode;
     const key = cache.keys.book(bookId);
-    const cached = cache.get(key);
+    const cached = !inviteCode ? cache.get(key) : undefined;
     if (cached !== undefined) {
-      // 先渲染缓存，后台请求回来后再更新
       this.applyBook(cached);
     } else {
       this.setData({ loading: true });
     }
-    cache.fetchAndCache(key, () => api.getBook(bookId)).then(book => {
+    api.getBook(bookId, inviteCode).then(book => {
+      const currentUserId = getApp().globalData.userInfo?.id;
+      const members = book?.members || [];
+      const isMember = members.some(m => m.userId === currentUserId);
+      if (isMember) {
+        cache.set(key, book);
+      }
       this.applyBook(book);
-    }).catch(() => {
+    }).catch(err => {
       this.setData({ loading: false });
+      const msg = (err && err.code === 403)
+        ? '邀请链接无效或已过期'
+        : ((err && err.message) || '加载失败');
+      wx.showToast({ title: msg, icon: 'none' });
     });
   },
 
@@ -50,16 +61,35 @@ Page({
     this.joinBook();
   },
 
-  // nickname 为空时用个人资料昵称；账本内重名（409）时让用户改名后重试
-  joinBook(nickname) {
+  onClaimMember(e) {
+    const memberId = Number(e.currentTarget.dataset.id);
+    const name = e.currentTarget.dataset.name || '';
+    if (!memberId) return;
+    wx.showModal({
+      title: '认领成员身份',
+      content: `确认你是「${name}」？认领后将自动关联 TA 之前的全部账单与分账。`,
+      success: (res) => {
+        if (!res.confirm) return;
+        this.joinBook(null, memberId);
+      }
+    });
+  },
+
+  // nickname 为空时用个人资料昵称；claimMemberId 不为空时认领已有占位成员
+  joinBook(nickname, claimMemberId) {
     const bookId = this.data.book.id;
+    const inviteCode = this.data.inviteCode;
     if (!bookId) return;
+    if (!inviteCode) {
+      wx.showToast({ title: '邀请链接无效或已过期', icon: 'none' });
+      return;
+    }
 
     wx.showLoading({ title: '加入中...' });
-    api.joinBook(bookId, nickname).then(() => {
+    api.joinBook(bookId, inviteCode, nickname, claimMemberId).then(() => {
       wx.hideLoading();
       cache.removeByPrefix(cache.keys.book(bookId));
-      wx.showToast({ title: '加入成功', icon: 'success' });
+      wx.showToast({ title: claimMemberId ? '认领成功' : '加入成功', icon: 'success' });
       setTimeout(() => wx.redirectTo({ url: `/pages/bookDetail/index?id=${bookId}` }), 500);
     }).catch(err => {
       wx.hideLoading();

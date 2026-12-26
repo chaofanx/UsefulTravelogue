@@ -6,26 +6,29 @@
     <text class="cover-date">{{book.date}}</text>
   </view>
 
-  <view class="join-banner" wx:if="{{isInvited && !isMember}}">
-    <text class="join-text">你被邀请加入此账本</text>
-    <button class="join-btn" bindtap="onJoinBook">加入账本</button>
+  <view class="join-section" wx:if="{{isInvited && !isMember}}">
+    <view class="join-banner">
+      <text class="join-text">你被邀请加入此账本</text>
+      <t-button theme="primary" size="small" bind:tap="onJoinBook">作为新成员加入</t-button>
+    </view>
+
+    <view class="claim-card card-surface" wx:if="{{book.claimableMembers && book.claimableMembers.length > 0}}">
+      <view class="claim-title">或认领已有占位成员（继承历史账单）</view>
+      <view class="claim-row" wx:for="{{book.claimableMembers}}" wx:key="id">
+        <view class="claim-avatar" style="background-color: {{item.avatarColor || '#4A90D9'}}">
+          <text class="claim-avatar-text">{{item.name ? item.name.charAt(0) : '?'}}</text>
+        </view>
+        <text class="claim-name">{{item.name}}</text>
+        <t-button size="small" variant="outline" theme="primary" data-id="{{item.id}}" data-name="{{item.name}}" bind:tap="onClaimMember">认领</t-button>
+      </view>
+    </view>
   </view>
 
-  <view class="detail-menu">
-    <view class="menu-item" bindtap="onGoBill">
-      <app-icon class="menu-icon" name="bill" size="{{44}}" color="#38C172" />
-      <text class="menu-text">账单</text>
-      <app-icon class="menu-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-    </view>
-    <view class="menu-item" bindtap="onGoSchedule">
-      <app-icon class="menu-icon" name="schedule" size="{{44}}" color="#38C172" />
-      <text class="menu-text">行程</text>
-      <app-icon class="menu-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-    </view>
-    <view class="menu-item" bindtap="onGoStatistics">
-      <app-icon class="menu-icon" name="statistics" size="{{44}}" color="#38C172" />
-      <text class="menu-text">分账统计</text>
-      <app-icon class="menu-arrow" name="chevron-right" size="{{32}}" color="#a6a6a6" />
-    </view>
+  <view class="detail-menu-wrap">
+    <t-cell-group theme="card">
+      <t-cell left-icon="bill" title="账单" arrow hover bind:tap="onGoBill" />
+      <t-cell left-icon="calendar" title="行程" arrow hover bind:tap="onGoSchedule" />
+      <t-cell left-icon="chart-pie" title="分账统计" arrow hover bind:tap="onGoStatistics" />
+    </t-cell-group>
   </view>
 </view>

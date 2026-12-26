@@ -3,10 +3,12 @@ const cache = require('./cache');
 
 // ===== 缓存失效（写操作后集中处理，页面无需关心）=====
 
-// 账单增删改会影响：账单列表、统计、各模式结算方案
+// 账单增删改会影响：账单列表、统计、各模式结算方案、个人统计
 function invalidateBillRelated(bookId) {
   cache.remove(cache.keys.bills(bookId));
   cache.remove(cache.keys.statistics(bookId));
+  cache.remove(cache.keys.books());
+  cache.remove(cache.keys.userStats());
   cache.removeByPrefix(cache.keys.book(bookId) + ':settlements');
 }
 
@@ -16,10 +18,11 @@ function invalidateSettlementRelated(bookId) {
   cache.remove(cache.keys.settlementRecords(bookId));
 }
 
-// 账本信息/成员变动会影响：账本列表、该账本详情
+// 账本信息/成员变动会影响：账本列表、该账本详情、个人统计
 function invalidateBookRelated(bookId) {
   cache.remove(cache.keys.books());
   cache.remove(cache.keys.book(bookId));
+  cache.remove(cache.keys.userStats());
 }
 
 function getToken() {
@@ -45,9 +48,13 @@ function clearToken() {
 // ===== 字段命名转换（边界统一）=====
 // 后端统一 snake_case，前端统一 camelCase。
 // 出参（响应）一律转 camelCase，入参（请求体/查询）一律转回 snake_case。
-// member_aliases / memberAliases 的 value 是以「成员名」为 key 的映射，
-// 其内部 key 不能被转换，故整体保留 value 不递归。
-const PRESERVE_VALUE_KEYS = { member_aliases: true, memberAliases: true };
+// member_aliases / memberAliases 和 split_details / splitDetails 的内部 key 不能被大小写转换
+const PRESERVE_VALUE_KEYS = {
+  member_aliases: true,
+  memberAliases: true,
+  split_details: true,
+  splitDetails: true
+};
 
 function snakeToCamel(str) {
   return str.replace(/_([a-zA-Z0-9])/g, (_, c) => c.toUpperCase());
@@ -96,7 +103,7 @@ function assertRequired(apiName, obj, requiredKeys) {
   return null;
 }
 
-function request(method, path, data) {
+function request(method, path, data, _retried) {
   const token = getToken();
   return new Promise((resolve, reject) => {
     wx.request({
@@ -112,14 +119,21 @@ function request(method, path, data) {
           const body = res.data;
           if (body && body.code === 0) {
             resolve(toCamel(body.data));
-          } else if (res.statusCode === 401) {
-            clearToken();
-            reject({ code: 401, message: '未登录或登录已过期' });
           } else {
             reject({ code: body ? body.code : -1, message: (body && body.message) || '请求失败' });
           }
         } else if (res.statusCode === 401) {
           clearToken();
+          if (!_retried && path !== '/user/login') {
+            const app = typeof getApp === 'function' ? getApp() : null;
+            if (app && typeof app.login === 'function') {
+              app.login()
+                .then(() => request(method, path, data, true))
+                .then(resolve)
+                .catch(() => reject({ code: 401, message: '未登录或登录已过期' }));
+              return;
+            }
+          }
           reject({ code: 401, message: '未登录或登录已过期' });
         } else {
           // 后端 4xx 也返回 {code, message}（如 403「仅账本创建者可执行此操作」）
@@ -208,7 +222,7 @@ function normalizeMember(m) {
   if (!m) return m;
   return {
     ...m,
-    id: m.id || m.userId,
+    id: m.id,
     userId: m.userId || null,
     name: m.nickname || m.name || '',
     avatar: m.avatar || '',
@@ -265,6 +279,10 @@ const api = {
     return get('/user/profile');
   },
 
+  getUserStatistics() {
+    return get('/user/statistics');
+  },
+
   updateUserProfile(data) {
     return put('/user/profile', data).then(profile => {
       // 响应即最新资料，直接更新缓存
@@ -299,8 +317,15 @@ const api = {
     });
   },
 
-  getBook(bookId) {
-    return get(`/books/${bookId}`).then(data => normalizeBook(data));
+  getBook(bookId, inviteCode) {
+    return get(`/books/${bookId}`, inviteCode ? { inviteCode } : undefined).then(data => normalizeBook(data));
+  },
+
+  resetInviteCode(bookId) {
+    return post(`/books/${bookId}/invite-code/reset`).then(data => {
+      invalidateBookRelated(bookId);
+      return data;
+    });
   },
 
   updateBook(bookId, updates) {
@@ -309,12 +334,25 @@ const api = {
       cover: updates.cover,
       coverColor: updates.coverColor,
       startDate: updates.startDate,
-      endDate: updates.endDate
+      endDate: updates.endDate,
+      baseCurrency: updates.baseCurrency,
+      budget: updates.budget,
+      customCategories: updates.customCategories
     }).then(data => {
       const normalized = normalizeBook(data);
       cache.remove(cache.keys.books());
       // 响应即最新账本详情，直接更新缓存
       cache.set(cache.keys.book(bookId), normalized);
+      return normalized;
+    });
+  },
+
+  setBookLock(bookId, locked) {
+    return post(`/books/${bookId}/lock`, { locked }).then(data => {
+      const normalized = normalizeBook(data);
+      cache.remove(cache.keys.books());
+      cache.set(cache.keys.book(bookId), normalized);
+      cache.remove(cache.keys.auditLogs(bookId));
       return normalized;
     });
   },
@@ -334,13 +372,15 @@ const api = {
   createBill(bookId, bill) {
     const err = assertRequired('createBill', bill, ['category', 'amount']);
     if (err) return err;
-    if (!bill.payer && !bill.payerMemberId) {
+    if (bill.splitType !== 'pool' && !bill.payer && !bill.payerMemberId) {
       const message = '[API] createBill 缺少必填字段: payer 或 payerMemberId';
       console.error(message, bill);
       return Promise.reject({ code: -1, message });
     }
     return post(`/books/${bookId}/bills`, bill).then(data => {
       invalidateBillRelated(bookId);
+      cache.remove(cache.keys.pool(bookId));
+      cache.remove(cache.keys.auditLogs(bookId));
       return data;
     });
   },
@@ -396,10 +436,24 @@ const api = {
     });
   },
 
-  // nickname 可选：账本内昵称重名（409）时，带用户改过的昵称重试
-  joinBook(bookId, nickname) {
-    return post(`/books/${bookId}/join`, nickname ? { nickname } : undefined).then(data => {
+  // inviteCode 必填；nickname/claimMemberId 可选
+  joinBook(bookId, inviteCode, nickname, claimMemberId) {
+    const payload = { inviteCode };
+    if (nickname) payload.nickname = nickname;
+    if (claimMemberId) payload.claimMemberId = claimMemberId;
+    const err = assertRequired('joinBook', payload, ['inviteCode']);
+    if (err) return err;
+    return post(`/books/${bookId}/join`, payload).then(data => {
       invalidateBookRelated(bookId);
+      return data;
+    });
+  },
+
+  leaveBook(bookId) {
+    return post(`/books/${bookId}/leave`).then(data => {
+      cache.remove(cache.keys.books());
+      cache.remove(cache.keys.userStats());
+      cache.removeByPrefix(cache.keys.book(bookId));
       return data;
     });
   },
@@ -457,6 +511,63 @@ const api = {
 
   getTeamSettlements(bookId) {
     return get(`/books/${bookId}/settlements/team`);
+  },
+
+  getPool(bookId) {
+    return get(`/books/${bookId}/pool`);
+  },
+
+  createPoolContribution(bookId, data) {
+    const err = assertRequired('createPoolContribution', data, ['memberId', 'amount']);
+    if (err) return err;
+    return post(`/books/${bookId}/pool`, data).then(res => {
+      cache.remove(cache.keys.pool(bookId));
+      cache.remove(cache.keys.statistics(bookId));
+      cache.removeByPrefix(cache.keys.book(bookId) + ':settlements');
+      cache.remove(cache.keys.auditLogs(bookId));
+      return res;
+    });
+  },
+
+  deletePoolContribution(bookId, contribId) {
+    return del(`/books/${bookId}/pool/${contribId}`).then(res => {
+      cache.remove(cache.keys.pool(bookId));
+      cache.remove(cache.keys.statistics(bookId));
+      cache.removeByPrefix(cache.keys.book(bookId) + ':settlements');
+      cache.remove(cache.keys.auditLogs(bookId));
+      return res;
+    });
+  },
+
+  getPackingList(bookId) {
+    return get(`/books/${bookId}/packing`);
+  },
+
+  createPackingItem(bookId, data) {
+    const err = assertRequired('createPackingItem', data, ['title']);
+    if (err) return err;
+    return post(`/books/${bookId}/packing`, data).then(res => {
+      cache.remove(cache.keys.packing(bookId));
+      return res;
+    });
+  },
+
+  updatePackingItem(bookId, itemId, data) {
+    return put(`/books/${bookId}/packing/${itemId}`, data).then(res => {
+      cache.remove(cache.keys.packing(bookId));
+      return res;
+    });
+  },
+
+  deletePackingItem(bookId, itemId) {
+    return del(`/books/${bookId}/packing/${itemId}`).then(res => {
+      cache.remove(cache.keys.packing(bookId));
+      return res;
+    });
+  },
+
+  getAuditLogs(bookId) {
+    return get(`/books/${bookId}/audit-logs`);
   },
 
   submitFeedback(data) {

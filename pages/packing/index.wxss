@@ -1,0 +1,133 @@
+.page-packing {
+  min-height: 100vh;
+  background-color: var(--td-bg-color-page);
+}
+
+.packing-content {
+  padding: 24rpx 32rpx 48rpx;
+}
+
+.scope-tabs {
+  display: flex;
+  background: var(--td-bg-color-container);
+  border-radius: 999px;
+  padding: 6rpx;
+  margin-bottom: 20rpx;
+  border: var(--app-card-border);
+}
+
+.scope-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: 26rpx;
+  color: var(--td-text-color-placeholder);
+  border-radius: 999px;
+}
+
+.scope-tab.active {
+  background: var(--travel-brand, #38C172);
+  color: #fff;
+  font-weight: 600;
+}
+
+.add-card {
+  padding: 20rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.add-input {
+  flex: 1;
+  height: 72rpx;
+  background: var(--td-bg-color-secondarycontainer);
+  border-radius: 18rpx;
+  padding: 0 22rpx;
+  font-size: 26rpx;
+  color: var(--td-text-color-primary);
+}
+
+.assignee-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.progress-bar-text {
+  font-size: 24rpx;
+  color: var(--td-text-color-placeholder);
+  margin: 0 8rpx 12rpx;
+}
+
+.list-card {
+  padding: 8rpx 28rpx;
+}
+
+.packing-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--td-component-stroke);
+}
+
+.packing-row:last-child {
+  border-bottom: none;
+}
+
+.check-box {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--td-component-stroke);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.check-box.checked {
+  background: var(--travel-brand, #38C172);
+  border-color: var(--travel-brand, #38C172);
+}
+
+.item-info {
+  flex: 1;
+  margin-left: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.item-title {
+  font-size: 28rpx;
+  color: var(--td-text-color-primary);
+}
+
+.item-title.done {
+  text-decoration: line-through;
+  color: var(--td-text-color-placeholder);
+}
+
+.item-assignee {
+  font-size: 22rpx;
+  color: var(--travel-brand, #38C172);
+  background: var(--td-brand-color-light);
+  padding: 2rpx 12rpx;
+  border-radius: 999px;
+}
+
+.delete-icon {
+  padding: 8rpx;
+}
+
+.empty-wrap {
+  padding: 60rpx 0;
+}

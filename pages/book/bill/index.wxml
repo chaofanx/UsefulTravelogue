@@ -1,27 +1,109 @@
 <wxs module="cat" src="../../../utils/category.wxs" />
 <view class="page-bill">
-  <!-- 隐藏画布：用于绘制分享封面图（Skyline 下 canvas 不能移出渲染树，用透明隐藏） -->
+  <poster-canvas id="posterCanvas" width="{{500}}" height="{{400}}" />
   <canvas type="2d" id="shareCanvas" class="share-canvas" />
 
   <book-header book="{{book}}" bind:bookchange="onBookChange" />
 
   <view class="bill-content">
-    <view class="bill-list-card">
-      <bill-group
-        wx:for="{{groupedBills}}"
-        wx:key="date"
-        group="{{item}}"
-        bind:billtap="onBillTap"
-      />
-      <view wx:if="{{groupedBills.length === 0}}" class="empty-bill">
-        <app-icon class="empty-icon-text" name="notebook" size="{{88}}" color="#c5c5c5" />
-        <text>暂无账单记录</text>
+    <view wx:if="{{book.isLocked}}" class="lock-banner">
+      <t-icon name="lock-on" size="30rpx" color="#be5a00" />
+      <text class="lock-banner-text">账本已结账锁定，当前仅可查看</text>
+    </view>
+
+    <view class="summary-filter-card card-surface">
+      <view class="summary-bar">
+        <view class="summary-left">
+          <text class="summary-label">{{hasActiveFilter ? '筛选支出' : '总支出'}}</text>
+          <text class="summary-total num-font">¥{{filteredTotalText}}</text>
+        </view>
+        <text class="summary-count">共 {{totalBills}} 笔</text>
+      </view>
+
+      <view wx:if="{{budgetInfo}}" class="budget-bar-wrap">
+        <view class="budget-meta">
+          <text>预算 ¥{{budgetInfo.budgetText}}</text>
+          <text class="num-font {{budgetInfo.level}}">已用 {{budgetInfo.percent}}%</text>
+        </view>
+        <view class="budget-track">
+          <view class="budget-fill {{budgetInfo.level}}" style="width: {{budgetInfo.widthPercent}}%;"></view>
+        </view>
+      </view>
+
+      <view class="search-row">
+        <view class="search-box">
+          <t-icon name="search" size="32rpx" class="icon-muted" />
+          <input
+            class="search-input"
+            placeholder="搜索备注 / 分类 / 付款人"
+            value="{{filterKeyword}}"
+            bindinput="onKeywordInput"
+            bindconfirm="onKeywordConfirm"
+            confirm-type="search"
+          />
+          <t-icon wx:if="{{filterKeyword}}" name="close" size="28rpx" class="icon-muted" bindtap="onClearKeyword" />
+        </view>
+        <picker
+          class="payer-filter-picker"
+          range="{{payerFilterLabels}}"
+          value="{{payerFilterIndex}}"
+          bindchange="onPayerFilterChange"
+        >
+          <view class="payer-filter-btn {{filterPayerId ? 'active' : ''}}">
+            <text class="payer-filter-text">{{filterPayerLabel}}</text>
+            <t-icon name="chevron-down" size="24rpx" />
+          </view>
+        </picker>
+      </view>
+
+      <scroll-view class="filter-chips" scroll-x enable-flex show-scrollbar="{{false}}">
+        <view
+          class="filter-chip {{!filterCategory ? 'active' : ''}}"
+          data-category=""
+          bindtap="onFilterCategoryTap"
+        >
+          <text>全部</text>
+        </view>
+        <view
+          wx:for="{{allCategories}}"
+          wx:key="name"
+          class="filter-chip {{filterCategory === item.name ? 'active' : ''}}"
+          data-category="{{item.name}}"
+          bindtap="onFilterCategoryTap"
+        >
+          <text>{{item.name}}</text>
+        </view>
+        <view wx:if="{{hasActiveFilter}}" class="filter-chip reset" bindtap="onResetFilters">
+          <text>重置</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="bill-list-card card-surface">
+      <view wx:if="{{loading && groupedBills.length === 0}}" class="skeleton-pad">
+        <t-skeleton animation="gradient" rowCol="{{skeletonRows}}" loading="{{true}}" />
+      </view>
+      <block wx:elif="{{groupedBills.length > 0}}">
+        <bill-group
+          wx:for="{{groupedBills}}"
+          wx:key="date"
+          group="{{item}}"
+          bind:billtap="onBillTap"
+        />
+        <view class="load-more-bar" bindtap="onLoadMore">
+          <text wx:if="{{loadingMore}}">加载中...</text>
+          <text wx:elif="{{hasMore}}">点击加载更多（{{loadedCount}}/{{totalBills}}）</text>
+          <text wx:else>已显示全部 {{totalBills}} 笔账单</text>
+        </view>
+      </block>
+      <view wx:else class="empty-bill">
+        <t-empty icon="bill" description="{{hasActiveFilter ? '没有符合筛选条件的账单' : '暂无账单记录'}}" />
       </view>
     </view>
   </view>
 
-  <view class="float-btn" bindtap="onAddBill">
-    <app-icon class="float-icon" name="edit" size="{{36}}" color="#ffffff" />
+  <view wx:if="{{!book.isLocked}}" class="float-btn" bindtap="onAddBill">
+    <t-icon name="edit" size="36rpx" color="#ffffff" />
     <text class="float-text">记一笔</text>
   </view>
 
@@ -29,9 +111,7 @@
 
   <t-popup visible="{{showFormPopup}}" placement="bottom" bind:visible-change="onFormPopupVisible">
     <view class="bill-form-popup">
-      <view class="popup-handle">
-        <view class="handle-bar"></view>
-      </view>
+      <view class="popup-handle"><view class="handle-bar"></view></view>
       <view class="popup-title">{{editingId ? '编辑账单' : '记一笔'}}</view>
 
       <scroll-view scroll-y class="form-scroll">
@@ -46,10 +126,10 @@
               bindchange="onCurrencyChange"
             >
               <text class="currency">{{currencySymbol}}</text>
-              <app-icon wx:if="{{currencyLabels.length > 1}}" class="currency-arrow" name="chevron-down" size="{{28}}" color="#a6a6a6" />
+              <t-icon wx:if="{{currencyLabels.length > 1}}" class="currency-arrow icon-muted" name="chevron-down" size="28rpx" />
             </picker>
             <input
-              class="amount-input"
+              class="amount-input num-font"
               type="digit"
               placeholder="0.00"
               value="{{formAmount}}"
@@ -57,7 +137,7 @@
               focus="{{!editingId}}"
             />
           </view>
-          <view wx:if="{{convertText}}" class="convert-text">{{convertText}}</view>
+          <view wx:if="{{convertText}}" class="convert-text num-font">{{convertText}}</view>
         </view>
 
         <view class="form-item">
@@ -91,14 +171,14 @@
           <view class="form-label">分类</view>
           <scroll-view class="category-grid" scroll-x enable-flex show-scrollbar="{{false}}">
             <view
-              wx:for="{{categories}}"
+              wx:for="{{allCategories}}"
               wx:key="name"
               class="category-item {{formCategory === item.name ? 'active' : ''}}"
               data-name="{{item.name}}"
               bindtap="onCategoryTap"
             >
-              <app-icon wx:if="{{!(item.name === '其他' && formIcon)}}" class="cat-icon" name="{{cat.key(item.name)}}" size="{{40}}" color="{{formCategory === item.name ? '#ffffff' : cat.color(item.name)}}" />
-              <text wx:else class="cat-emoji">{{formIcon}}</text>
+              <t-icon wx:if="{{!item.isCustom && !(item.name === '其他' && formIcon)}}" class="cat-icon" name="{{cat.key(item.name)}}" size="40rpx" color="{{formCategory === item.name ? '#ffffff' : cat.color(item.name)}}" />
+              <text wx:else class="cat-emoji">{{item.isCustom ? item.icon : formIcon}}</text>
               <text class="cat-name">{{item.name}}</text>
             </view>
           </scroll-view>
@@ -120,6 +200,21 @@
         </view>
 
         <view class="form-item">
+          <view class="form-label">分摊方式</view>
+          <view class="split-type-tabs">
+            <view
+              wx:for="{{splitTypeOptions}}"
+              wx:key="key"
+              class="split-type-tab {{formSplitType === item.key ? 'active' : ''}}"
+              data-type="{{item.key}}"
+              bindtap="onSplitTypeTap"
+            >
+              <text>{{item.label}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-item" wx:if="{{formSplitType !== 'pool'}}">
           <view class="form-label">付款人</view>
           <view class="payer-options">
             <view
@@ -135,7 +230,13 @@
         </view>
 
         <view class="form-item">
-          <view class="form-label">参与分摊的人</view>
+          <view class="form-label-row">
+            <view class="form-label">参与分摊的人</view>
+            <view class="quick-split-actions">
+              <text class="quick-split-chip" bindtap="onSelectAllParticipants">全选</text>
+              <text class="quick-split-chip" bindtap="onSelectOnlyMe">仅自己</text>
+            </view>
+          </view>
           <view class="payer-options">
             <view
               wx:for="{{members}}"
@@ -147,10 +248,40 @@
               <text>{{memberAliases[item.name] || item.name}}</text>
             </view>
           </view>
+
+          <view wx:if="{{formSplitType === 'exact' || formSplitType === 'shares' || formSplitType === 'percentage'}}" class="split-details-box">
+            <view class="split-detail-row" wx:for="{{members}}" wx:key="id" wx:if="{{participantMap[item.id]}}">
+              <text class="split-detail-name">{{memberAliases[item.name] || item.name}}</text>
+              <input
+                class="split-detail-input num-font"
+                type="digit"
+                placeholder="{{formSplitType === 'shares' ? '1' : '0'}}"
+                value="{{formSplitDetails[item.id] || ''}}"
+                data-id="{{item.id}}"
+                bindinput="onSplitDetailInput"
+              />
+              <text class="split-detail-unit">{{formSplitType === 'exact' ? '元' : (formSplitType === 'percentage' ? '%' : '份')}}</text>
+            </view>
+            <view wx:if="{{splitDetailHint}}" class="split-detail-hint">{{splitDetailHint}}</view>
+          </view>
         </view>
 
-        <view wx:if="{{isVip}}" class="form-item">
-          <view class="form-label">备注 <text class="vip-tag">VIP</text></view>
+        <view class="form-item">
+          <view class="form-label">凭证照片（选填）</view>
+          <view class="receipt-row">
+            <view wx:if="{{formReceiptImage}}" class="receipt-preview-wrap">
+              <image class="receipt-thumb" src="{{formReceiptImage}}" mode="aspectFill" bindtap="onPreviewReceipt" />
+              <text class="receipt-remove" bindtap="onRemoveReceipt">移除</text>
+            </view>
+            <view wx:else class="receipt-upload-btn" bindtap="onChooseReceipt">
+              <t-icon name="camera" size="34rpx" class="icon-muted" />
+              <text>上传小票 / 订单截图</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label">备注</view>
           <input
             class="form-input"
             placeholder="添加备注（选填）"
@@ -173,8 +304,8 @@
       </scroll-view>
 
       <view class="popup-footer">
-        <view class="footer-btn cancel-btn" bindtap="onCancelForm">取消</view>
-        <view class="footer-btn confirm-btn" bindtap="onConfirmBill">{{editingId ? '保存' : '记账'}}</view>
+        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelForm">取消</t-button>
+        <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmBill">{{editingId ? '保存' : '记账'}}</t-button>
       </view>
     </view>
   </t-popup>

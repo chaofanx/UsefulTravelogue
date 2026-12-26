@@ -1,6 +1,6 @@
-<view class="category-stat-item">
+<view class="category-stat-item {{active ? 'is-active' : ''}}" bindtap="onTap">
   <view class="stat-left">
-    <travel-icon icon="{{item.icon}}" size="{{64}}" round="{{false}}" />
+    <category-badge icon="{{item.icon}}" size="{{64}}" round="{{false}}" />
     <text class="stat-name">{{item.name}}</text>
   </view>
   <view class="stat-middle">
@@ -9,6 +9,6 @@
     </view>
   </view>
   <view class="stat-right">
-    <text class="stat-amount">¥{{item.valueText}}</text>
+    <text class="stat-amount num-font">¥{{item.valueText}}</text>
   </view>
 </view>

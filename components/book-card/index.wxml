@@ -1,15 +1,22 @@
-<view class="book-card" bindtap="onTap">
+<view class="book-card card-surface" bindtap="onTap">
   <view class="card-cover" style="background-color: {{book.coverColor || '#4A90D9'}}">
     <image wx:if="{{book.cover}}" class="cover-img" src="{{book.cover}}" mode="aspectFill" />
-    <view wx:if="{{book.vip}}" class="vip-badge">
-      <app-icon class="vip-icon" name="vip" size="{{26}}" color="#ffffff" />
-    </view>
-    <view class="cover-placeholder">
+    <view wx:else class="cover-placeholder">
       <text class="cover-text">{{book.title}}</text>
+    </view>
+    <view wx:if="{{book.vip}}" class="vip-badge">
+      <t-icon name="user-vip" size="26rpx" color="#ffffff" />
+    </view>
+    <view wx:if="{{book.ended}}" class="ended-badge">
+      <t-tag size="small" variant="light">已结束</t-tag>
     </view>
   </view>
   <view class="card-info">
     <view class="card-title">{{book.title}}</view>
-    <view class="card-date">{{book.startDate ? book.startDate + ' 至 ' + book.endDate : book.date}}<text wx:if="{{book.ended}}" class="ended-tag">已结束</text></view>
+    <view class="card-date">{{dateRangeText}}</view>
+    <view class="card-meta">
+      <member-avatars wx:if="{{book.members && book.members.length > 0}}" members="{{book.members}}" maxShow="{{3}}" />
+      <text class="card-total num-font">¥{{totalAmountText}}</text>
+    </view>
   </view>
 </view>

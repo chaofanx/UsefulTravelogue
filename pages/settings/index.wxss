@@ -1,0 +1,19 @@
+.page-settings {
+  min-height: 100vh;
+  background-color: var(--td-bg-color-page);
+}
+
+.settings-content {
+  padding-top: 24rpx;
+}
+
+.settings-gap {
+  height: 24rpx;
+}
+
+.version-footer {
+  text-align: center;
+  padding: 48rpx 0;
+  font-size: 24rpx;
+  color: var(--td-text-color-placeholder);
+}

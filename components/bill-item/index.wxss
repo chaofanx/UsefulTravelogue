@@ -55,6 +55,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.bill-tag {
+  font-size: 20rpx;
+  color: var(--travel-brand, #38C172);
+  background: var(--td-brand-color-light);
+  border-radius: 8rpx;
+  padding: 2rpx 10rpx;
+  margin-left: 10rpx;
+}
+
+.bill-tag.pool {
+  color: #4A90D9;
+  background: rgba(74, 144, 217, 0.14);
+}
+
+.bill-tag.receipt {
+  color: #6C5CE7;
+  background: rgba(108, 92, 231, 0.14);
+}
+
 .bill-exclude-tag {
   font-size: 20rpx;
   color: #FF8C42;

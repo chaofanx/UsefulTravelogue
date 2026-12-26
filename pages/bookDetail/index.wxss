@@ -25,15 +25,58 @@
   margin-top: 12rpx;
 }
 
-.join-banner {
+.join-section {
   margin: 24rpx 32rpx;
+}
+
+.join-banner {
   padding: 24rpx 32rpx;
-  background: #E8F8EE;
+  background: var(--td-brand-color-light);
   border: 2rpx solid #38C172;
   border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.claim-card {
+  margin-top: 20rpx;
+  padding: 24rpx 28rpx;
+}
+
+.claim-title {
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+  margin-bottom: 16rpx;
+}
+
+.claim-row {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-top: 1rpx solid var(--td-component-stroke);
+}
+
+.claim-avatar {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.claim-avatar-text {
+  font-size: 24rpx;
+  color: #fff;
+  font-weight: 600;
+}
+
+.claim-name {
+  flex: 1;
+  margin-left: 18rpx;
+  font-size: 28rpx;
+  color: var(--td-text-color-primary);
 }
 
 .join-text {
@@ -57,12 +100,8 @@
   border: none;
 }
 
-.detail-menu {
-  margin: 24rpx 32rpx;
-  background: var(--td-bg-color-container);
-  border-radius: 32rpx;
-  overflow: hidden;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+.detail-menu-wrap {
+  margin: 24rpx 0;
 }
 
 .menu-item {

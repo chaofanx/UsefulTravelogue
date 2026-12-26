@@ -1,0 +1,3 @@
+<view class="poster-canvas-hidden">
+  <wxml-to-canvas id="w2c" width="{{width}}" height="{{height}}" />
+</view>

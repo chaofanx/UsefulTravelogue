@@ -16,10 +16,7 @@
 }
 
 .ticket-card {
-  background: var(--td-bg-color-container);
-  border-radius: 32rpx;
   padding: 32rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -59,12 +56,176 @@
   color: var(--td-text-color-placeholder);
 }
 
-.schedule-timeline-card {
+.view-mode-tabs {
+  display: flex;
   background: var(--td-bg-color-container);
-  border-radius: 32rpx;
+  border-radius: 999px;
+  padding: 6rpx;
+  margin-bottom: 20rpx;
+  box-shadow: var(--app-card-shadow);
+  border: var(--app-card-border);
+}
+
+.view-mode-tab {
+  flex: 1;
+  text-align: center;
+  padding: 12rpx 0;
+  font-size: 26rpx;
+  color: var(--td-text-color-placeholder);
+  border-radius: 999px;
+}
+
+.view-mode-tab.active {
+  background: var(--travel-brand, #38C172);
+  color: #fff;
+  font-weight: 600;
+}
+
+.map-card {
+  overflow: hidden;
+  margin-bottom: 24rpx;
+}
+
+.schedule-map {
+  width: 100%;
+  height: 560rpx;
+}
+
+.map-stop-detail {
+  padding: 24rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.map-stop-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.map-stop-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--td-text-color-primary);
+}
+
+.map-stop-meta {
+  font-size: 22rpx;
+  color: var(--td-text-color-placeholder);
+}
+
+.map-stop-notes {
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.map-stop-actions {
+  display: flex;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.tl-day-card {
+  padding: 24rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.tl-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid var(--td-component-stroke);
+  margin-bottom: 14rpx;
+}
+
+.tl-day-date {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--td-text-color-primary);
+}
+
+.tl-day-total {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--travel-brand, #38C172);
+}
+
+.tl-stop {
+  padding: 10rpx 0;
+}
+
+.tl-stop-top {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.tl-stop-name {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--td-text-color-primary);
+}
+
+.tl-stop-period {
+  font-size: 22rpx;
+  color: var(--td-text-color-placeholder);
+}
+
+.tl-stop-notes {
+  display: block;
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+  margin: 6rpx 0 0 40rpx;
+}
+
+.tl-bills {
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx dashed var(--td-component-stroke);
+}
+
+.tl-bill-row {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 0;
+  gap: 12rpx;
+}
+
+.tl-bill-cat {
+  flex: 1;
+  font-size: 24rpx;
+  color: var(--td-text-color-secondary);
+}
+
+.tl-bill-thumb {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 10rpx;
+}
+
+.tl-bill-amt {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--td-text-color-primary);
+}
+
+.schedule-timeline-card {
   padding: 28rpx 32rpx;
   min-height: 200rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+}
+
+.skeleton-pad {
+  padding: 16rpx 0;
+}
+
+.footer-t-btn {
+  flex: 1;
 }
 
 .date-section {
@@ -86,12 +247,6 @@
   font-size: 32rpx;
   font-weight: 700;
   color: var(--td-text-color-primary);
-}
-
-.date-more {
-  font-size: 32rpx;
-  color: var(--td-text-color-placeholder);
-  letter-spacing: 4rpx;
 }
 
 .empty-schedule {

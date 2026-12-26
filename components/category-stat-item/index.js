@@ -9,6 +9,10 @@ Component({
     maxValue: {
       type: Number,
       value: 0
+    },
+    active: {
+      type: Boolean,
+      value: false
     }
   },
 
