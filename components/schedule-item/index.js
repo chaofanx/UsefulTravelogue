@@ -1,4 +1,8 @@
 Component({
+  options: {
+    styleIsolation: 'apply-shared'
+  },
+
   properties: {
     item: {
       type: Object,

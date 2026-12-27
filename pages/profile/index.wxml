@@ -23,16 +23,16 @@
     </view>
   </view>
 
-  <view class="menu-section">
-    <t-cell-group theme="card">
+  <view class="menu-section cell-card-wrap">
+    <t-cell-group bordered="{{false}}">
       <t-cell left-icon="user-vip" title="会员中心" note="{{userInfo.vip ? 'VIP用户' : '免费用户'}}" arrow hover bind:tap="onMenuItem" data-type="vip" />
       <t-cell left-icon="chart-bar" title="我的统计" arrow hover bind:tap="onMenuItem" data-type="stats" />
       <t-cell left-icon="setting" title="设置" arrow hover bind:tap="onMenuItem" data-type="setting" />
     </t-cell-group>
   </view>
 
-  <view class="menu-section">
-    <t-cell-group theme="card">
+  <view class="menu-section cell-card-wrap">
+    <t-cell-group bordered="{{false}}">
       <t-cell left-icon="info-circle" title="关于好用旅记" arrow hover bind:tap="onMenuItem" data-type="about" />
       <t-cell left-icon="chat" title="帮助与反馈" arrow hover bind:tap="onMenuItem" data-type="feedback" />
     </t-cell-group>

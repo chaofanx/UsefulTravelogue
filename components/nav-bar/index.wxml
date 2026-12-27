@@ -1,24 +1,37 @@
-<view class="nav-bar-wrap {{frosted ? 'is-frosted' : ''}} {{border ? 'has-border' : ''}}">
-  <t-navbar
-    title="{{title}}"
-    left-arrow="{{leftArrow}}"
-    delta="{{0}}"
-    fixed="{{true}}"
-    placeholder="{{placeholder}}"
-    z-index="{{999}}"
-    custom-style="{{(background ? '--td-navbar-bg-color:' + background + ';' : '') + (color ? '--td-navbar-color:' + color + ';' : '')}}"
-    bind:go-back="onBack"
-  >
-    <view slot="left" class="nav-slot-left">
-      <slot name="left" />
-    </view>
-  </t-navbar>
-
-  <!-- 右侧扩展槽位：避开右上角原生胶囊 -->
+<view
+  class="nav-bar {{border ? 'nav-bar--border' : ''}} {{frosted ? 'nav-bar--frosted' : ''}}"
+  style="height: {{navHeight}}px;{{background ? ' background: ' + background + ';' : ''}}{{color ? ' color: ' + color + ';' : ''}}"
+>
   <view
-    class="nav-slot-right"
+    wx:if="{{leftArrow}}"
+    class="nav-back {{frosted ? 'nav-back--frosted' : ''}}"
+    style="top: {{menuTop}}px; left: {{menuRight}}px; width: {{menuHeight}}px; height: {{menuHeight}}px;"
+    bindtap="onBack"
+    hover-class="nav-back--hover"
+  >
+    <t-icon name="chevron-left" size="40rpx" color="{{frosted ? '#ffffff' : (color || '')}}" />
+  </view>
+
+  <view
+    class="nav-left-extra"
+    style="top: {{menuTop}}px; height: {{menuHeight}}px; left: {{leftArrow ? (menuRight + menuHeight + 8) : menuRight}}px;"
+  >
+    <slot name="left" />
+  </view>
+
+  <view
+    class="nav-title"
+    style="top: {{menuTop}}px; height: {{menuHeight}}px; padding: 0 {{capsuleLeft}}rpx;"
+  >
+    <text class="nav-title-text">{{title}}</text>
+  </view>
+
+  <view
+    class="nav-right"
     style="top: {{menuTop}}px; height: {{menuHeight}}px; right: {{capsuleLeft}}rpx;"
   >
     <slot name="right" />
   </view>
 </view>
+
+<view wx:if="{{placeholder}}" class="nav-placeholder" style="height: {{navHeight}}px;" />

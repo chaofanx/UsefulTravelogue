@@ -87,7 +87,7 @@
           <text class="pool-title">公费池余额</text>
           <text class="pool-balance num-font">¥{{poolBalanceText}}</text>
         </view>
-        <t-button size="small" theme="primary" variant="outline" bind:tap="onOpenPoolPopup">管理公费</t-button>
+        <t-button size="small" theme="primary" variant="outline" shape="round" bind:tap="onOpenPoolPopup">管理公费</t-button>
       </view>
     </view>
 
@@ -146,8 +146,8 @@
       </view>
     </view>
 
-    <view class="action-cells">
-      <t-cell-group theme="card">
+    <view class="action-cells cell-card-wrap">
+      <t-cell-group bordered="{{false}}">
         <t-cell title="转发分账方案" arrow hover bind:tap="onShareSettlement" />
         <t-cell title="更多团队支出统计" arrow hover bind:tap="onMoreStats" />
         <t-cell wx:if="{{isVip}}" title="导出为 Excel 表格" arrow hover bind:tap="onExportExcel" />
@@ -176,7 +176,7 @@
         <t-empty wx:else icon="check-circle" description="所有款项已结清" />
       </scroll-view>
       <view class="popup-footer">
-        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCopySettlementText">复制文案</t-button>
+        <t-button class="footer-t-btn" variant="outline" theme="primary" size="large" bind:tap="onCopySettlementText">复制文案</t-button>
         <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onSaveSettlementPoster">保存海报</t-button>
       </view>
     </view>
@@ -230,7 +230,7 @@
           <view class="pool-picker">{{poolMemberLabels[poolMemberIndex] || '选择成员'}}</view>
         </picker>
         <input class="pool-amt-input num-font" type="digit" placeholder="金额（可为负退还）" value="{{poolAmount}}" bindinput="onPoolAmountInput" />
-        <t-button size="small" theme="primary" bind:tap="onAddPoolContribution">入账</t-button>
+        <t-button size="small" theme="primary" shape="round" bind:tap="onAddPoolContribution">入账</t-button>
       </view>
       <scroll-view scroll-y class="team-scroll">
         <view class="team-row" wx:for="{{poolData.contributions}}" wx:key="id">

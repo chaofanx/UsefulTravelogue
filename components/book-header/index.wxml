@@ -22,7 +22,7 @@
           <text wx:if="{{book.startDate}}">{{book.startDate}} 至 {{book.endDate}}</text>
           <text wx:else>{{book.date}}</text>
           <text> · 与{{memberCount}}位朋友一起</text>
-          <t-tag wx:if="{{book.ended}}" size="small" variant="light" class="ended-t-tag">已结束</t-tag>
+          <text wx:if="{{book.ended}}" class="ended-pill">已结束</text>
         </view>
         <view class="header-members" bindtap="onMemberTap">
           <member-avatars members="{{book.members}}" maxShow="{{4}}" aliases="{{memberAliases}}" />
@@ -38,25 +38,27 @@
       </view>
       <view class="popup-title">账本设置</view>
 
-      <t-cell-group>
-        <t-cell title="更换账本封面" arrow hover bind:tap="onChangeCover" />
-        <t-cell title="更换账本名称" note="{{book.title}}" arrow hover bind:tap="onChangeName" />
-        <t-cell
-          title="旅行范围"
-          note="{{book.startDate ? book.startDate + ' 至 ' + book.endDate : '未设置，请补填'}}"
-          arrow
-          hover
-          bind:tap="onChangeRange"
-        />
-        <t-cell title="增加成员" arrow hover bind:tap="onAddMember" />
-        <t-cell title="预算与基准币种" note="{{book.budget ? ('预算 ' + book.budget + ' ' + (book.baseCurrency || 'CNY')) : (book.baseCurrency || 'CNY')}}" arrow hover bind:tap="onOpenBudgetPopup" />
-        <t-cell title="行前清单" arrow hover bind:tap="onOpenPacking" />
-        <t-cell title="操作动态" arrow hover bind:tap="onOpenAuditLogs" />
-        <t-cell wx:if="{{isCreator}}" title="重置邀请链接" arrow hover bind:tap="onResetInviteCode" />
-        <t-cell wx:if="{{isCreator}}" title="{{book.isLocked ? '解除结账锁定' : '结账锁定账本'}}" arrow hover bind:tap="onToggleLock" />
-        <t-cell wx:if="{{!isCreator}}" title="退出账本" arrow hover t-class-title="danger-text" bind:tap="onLeaveBook" />
-        <t-cell wx:if="{{isCreator}}" title="解散账本" arrow hover t-class-title="danger-text" bind:tap="onDisbandBook" />
-      </t-cell-group>
+      <view class="setting-cell-wrap">
+        <t-cell-group bordered="{{false}}">
+          <t-cell title="更换账本封面" arrow hover bind:tap="onChangeCover" />
+          <t-cell title="更换账本名称" note="{{book.title}}" arrow hover bind:tap="onChangeName" />
+          <t-cell
+            title="旅行范围"
+            note="{{book.startDate ? book.startDate + ' 至 ' + book.endDate : '未设置，请补填'}}"
+            arrow
+            hover
+            bind:tap="onChangeRange"
+          />
+          <t-cell title="增加成员" arrow hover bind:tap="onAddMember" />
+          <t-cell title="预算与基准币种" note="{{book.budget ? ('预算 ' + book.budget + ' ' + (book.baseCurrency || 'CNY')) : (book.baseCurrency || 'CNY')}}" arrow hover bind:tap="onOpenBudgetPopup" />
+          <t-cell title="行前清单" arrow hover bind:tap="onOpenPacking" />
+          <t-cell title="操作动态" arrow hover bind:tap="onOpenAuditLogs" />
+          <t-cell wx:if="{{isCreator}}" title="重置邀请链接" arrow hover bind:tap="onResetInviteCode" />
+          <t-cell wx:if="{{isCreator}}" title="{{book.isLocked ? '解除结账锁定' : '结账锁定账本'}}" arrow hover bind:tap="onToggleLock" />
+          <t-cell wx:if="{{!isCreator}}" title="退出账本" arrow hover t-class-title="danger-text" bind:tap="onLeaveBook" />
+          <t-cell wx:if="{{isCreator}}" title="解散账本" arrow hover t-class-title="danger-text" bind:tap="onDisbandBook" />
+        </t-cell-group>
+      </view>
     </view>
   </t-popup>
 
@@ -78,7 +80,7 @@
         <text class="name-count">{{editName.length}}/8</text>
       </view>
       <view class="popup-footer">
-        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelRename">取消</t-button>
+        <t-button class="footer-t-btn" theme="default" size="large" bind:tap="onCancelRename">取消</t-button>
         <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmRename">确定</t-button>
       </view>
     </view>
@@ -115,7 +117,7 @@
             focus="{{showAddMemberPopup}}"
           />
         </view>
-        <t-button theme="primary" size="medium" bind:tap="onConfirmAddMember">添加</t-button>
+        <t-button theme="primary" size="medium" shape="round" bind:tap="onConfirmAddMember">添加</t-button>
       </view>
       <t-button theme="primary" variant="outline" block open-type="share" class="invite-t-btn">邀请微信好友</t-button>
       <view class="current-members" wx:if="{{book.members.length > 0}}">
@@ -173,7 +175,7 @@
           <view class="name-input-wrap">
             <input class="name-input" placeholder="如「伴手礼」（最多6字）" maxlength="6" value="{{newCustomCat}}" bindinput="onCustomCatInput" />
           </view>
-          <t-button size="small" theme="primary" bind:tap="onAddCustomCat">添加</t-button>
+          <t-button size="small" theme="primary" shape="round" bind:tap="onAddCustomCat">添加</t-button>
         </view>
         <view class="member-tags" wx:if="{{editCustomCats.length > 0}}">
           <view class="member-tag" wx:for="{{editCustomCats}}" wx:key="name">
@@ -183,7 +185,7 @@
         </view>
       </view>
       <view class="popup-footer">
-        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelBudget">取消</t-button>
+        <t-button class="footer-t-btn" theme="default" size="large" bind:tap="onCancelBudget">取消</t-button>
         <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmBudget">保存</t-button>
       </view>
     </view>

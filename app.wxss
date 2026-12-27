@@ -1,46 +1,62 @@
-/* ===== 品牌色与必要语义令牌（其余由 TDesign 默认主题提供）===== */
-@media (prefers-color-scheme: light) {
-  page,
-  .page {
-    --td-brand-color-1: #e8f8ef;
-    --td-brand-color-2: #c8efd9;
-    --td-brand-color-3: #98e0b8;
-    --td-brand-color-4: #6bd09b;
-    --td-brand-color-5: #4cc980;
-    --td-brand-color-6: #42c577;
-    --td-brand-color-7: #38C172;
-    --td-brand-color-8: #2ba461;
-    --td-brand-color-9: #1f8750;
-    --td-brand-color-10: #136a3e;
-    --td-primary-color-1: var(--td-brand-color-1);
-    --td-primary-color-2: var(--td-brand-color-2);
-    --td-primary-color-3: var(--td-brand-color-3);
-    --td-primary-color-4: var(--td-brand-color-4);
-    --td-primary-color-5: var(--td-brand-color-5);
-    --td-primary-color-6: var(--td-brand-color-6);
-    --td-primary-color-7: var(--td-brand-color-7);
-    --td-primary-color-8: var(--td-brand-color-8);
-    --td-primary-color-9: var(--td-brand-color-9);
-    --td-primary-color-10: var(--td-brand-color-10);
-    --td-brand-color: var(--td-primary-color-7);
-    --td-brand-color-focus: var(--td-primary-color-1);
-    --td-brand-color-active: var(--td-primary-color-8);
-    --td-brand-color-disabled: var(--td-primary-color-3);
-    --td-brand-color-light: var(--td-primary-color-1);
-    --td-brand-color-light-active: var(--td-primary-color-2);
-    --td-text-color-brand: var(--td-brand-color);
-    --td-text-color-link: var(--td-brand-color);
-    --td-bg-color-page: #f3f3f3;
-    --td-bg-color-container: #ffffff;
-    --td-bg-color-secondarycontainer: #f3f3f3;
-    --td-text-color-primary: rgba(0, 0, 0, 0.9);
-    --td-text-color-secondary: rgba(0, 0, 0, 0.6);
-    --td-text-color-placeholder: rgba(0, 0, 0, 0.4);
-    --td-component-stroke: #e7e7e7;
-    --td-border-level-1-color: #e7e7e7;
-    --app-card-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
-    --app-card-border: none;
-  }
+/* ===== 品牌色与统一设计令牌（默认浅色，深色通过 media query 覆盖）===== */
+page,
+.page {
+  --td-brand-color-1: #e8f8ef;
+  --td-brand-color-2: #c8efd9;
+  --td-brand-color-3: #98e0b8;
+  --td-brand-color-4: #6bd09b;
+  --td-brand-color-5: #4cc980;
+  --td-brand-color-6: #42c577;
+  --td-brand-color-7: #38C172;
+  --td-brand-color-8: #2ba461;
+  --td-brand-color-9: #1f8750;
+  --td-brand-color-10: #136a3e;
+  --td-primary-color-1: var(--td-brand-color-1);
+  --td-primary-color-2: var(--td-brand-color-2);
+  --td-primary-color-3: var(--td-brand-color-3);
+  --td-primary-color-4: var(--td-brand-color-4);
+  --td-primary-color-5: var(--td-brand-color-5);
+  --td-primary-color-6: var(--td-brand-color-6);
+  --td-primary-color-7: var(--td-brand-color-7);
+  --td-primary-color-8: var(--td-brand-color-8);
+  --td-primary-color-9: var(--td-brand-color-9);
+  --td-primary-color-10: var(--td-brand-color-10);
+  --td-brand-color: var(--td-primary-color-7);
+  --td-brand-color-focus: var(--td-primary-color-1);
+  --td-brand-color-active: var(--td-primary-color-8);
+  --td-brand-color-disabled: var(--td-primary-color-3);
+  --td-brand-color-light: var(--td-primary-color-1);
+  --td-brand-color-light-active: var(--td-primary-color-2);
+  --td-text-color-brand: var(--td-brand-color);
+  --td-text-color-link: var(--td-brand-color);
+  --td-bg-color-page: #f3f3f3;
+  --td-bg-color-container: #ffffff;
+  --td-bg-color-secondarycontainer: #f3f3f3;
+  --td-text-color-primary: rgba(0, 0, 0, 0.9);
+  --td-text-color-secondary: rgba(0, 0, 0, 0.6);
+  --td-text-color-placeholder: rgba(0, 0, 0, 0.4);
+  --td-component-stroke: #e7e7e7;
+  --td-border-level-1-color: #e7e7e7;
+
+  /* 统一圆角与 TDesign 组件覆盖 */
+  --td-radius-small: 12rpx;
+  --td-radius-default: 24rpx;
+  --td-radius-large: 32rpx;
+  --td-radius-extraLarge: 40rpx;
+  --td-button-border-radius: 28rpx;
+  --td-button-default-bg-color: var(--td-bg-color-secondarycontainer);
+  --td-button-default-border-color: transparent;
+  --td-button-default-color: var(--td-text-color-secondary);
+  --td-popup-border-radius: 40rpx;
+  --td-popup-bg-color: var(--td-bg-color-container);
+  --td-cell-bg-color: var(--td-bg-color-container);
+
+  /* 毛玻璃（Glassmorphism）令牌 */
+  --app-glass-bg: rgba(255, 255, 255, 0.80);
+  --app-glass-nav-bg: rgba(243, 243, 243, 0.82);
+  --app-glass-border: rgba(255, 255, 255, 0.72);
+  --app-glass-stroke: rgba(0, 0, 0, 0.06);
+  --app-glass-shadow: 0 12rpx 36rpx rgba(0, 0, 0, 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -82,8 +98,15 @@
     --td-text-color-placeholder: rgba(255, 255, 255, 0.4);
     --td-component-stroke: #383838;
     --td-border-level-1-color: #383838;
-    --app-card-shadow: none;
-    --app-card-border: 1rpx solid #383838;
+    --td-button-default-bg-color: var(--td-bg-color-secondarycontainer);
+    --td-button-default-border-color: transparent;
+    --td-button-default-color: var(--td-text-color-secondary);
+
+    --app-glass-bg: rgba(36, 36, 36, 0.80);
+    --app-glass-nav-bg: rgba(24, 24, 24, 0.82);
+    --app-glass-border: rgba(255, 255, 255, 0.12);
+    --app-glass-stroke: rgba(255, 255, 255, 0.10);
+    --app-glass-shadow: 0 12rpx 36rpx rgba(0, 0, 0, 0.38);
   }
 }
 
@@ -124,8 +147,40 @@ page {
 .card-surface {
   background: var(--td-bg-color-container);
   border-radius: 32rpx;
-  box-shadow: var(--app-card-shadow);
-  border: var(--app-card-border);
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+  border: 1rpx solid rgba(0, 0, 0, 0.03);
+}
+
+.glass-surface {
+  background: var(--app-glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1rpx solid var(--app-glass-border);
+  box-shadow: var(--app-glass-shadow);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(255, 255, 255, 0.30);
+  color: #ffffff;
+}
+
+.cell-card-wrap {
+  background: var(--td-bg-color-container);
+  border-radius: 32rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+  border: 1rpx solid rgba(0, 0, 0, 0.03);
+}
+
+@media (prefers-color-scheme: dark) {
+  .card-surface,
+  .cell-card-wrap {
+    box-shadow: 0 8rpx 28rpx rgba(0, 0, 0, 0.28);
+    border: 1rpx solid #383838;
+  }
 }
 
 .icon-muted {

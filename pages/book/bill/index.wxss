@@ -3,8 +3,8 @@
   background-color: var(--td-bg-color-page);
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(100rpx + constant(safe-area-inset-bottom));
-  padding-bottom: calc(100rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(164rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(164rpx + env(safe-area-inset-bottom));
 }
 
 .bill-content {
@@ -314,11 +314,11 @@
   margin-bottom: 16rpx;
 }
 
-/* 分享封面图画布：固定在视口内但不可见（Skyline 要求 canvas 在渲染树中） */
+/* 分享封面图画布：移出视口并保持在渲染树中（兼容真机、Skyline 及开发者工具模拟器） */
 .share-canvas {
   position: fixed;
-  top: 0;
-  left: 0;
+  top: -9999px;
+  left: -9999px;
   width: 500px;
   height: 400px;
   opacity: 0;
@@ -329,11 +329,12 @@
 .float-btn {
   position: fixed;
   right: 32rpx;
-  bottom: calc(170rpx + constant(safe-area-inset-bottom));
-  bottom: calc(170rpx + env(safe-area-inset-bottom));
+  bottom: calc(160rpx + constant(safe-area-inset-bottom));
+  bottom: calc(160rpx + env(safe-area-inset-bottom));
   width: 216rpx;
   height: 88rpx;
   background: linear-gradient(135deg, #38C172 0%, #2ba461 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
   border-radius: 44rpx;
   display: flex;
   align-items: center;
@@ -360,8 +361,6 @@
   background: var(--td-bg-color-container);
   border-radius: 40rpx 40rpx 0 0;
   padding: 0 32rpx 32rpx;
-  padding-bottom: calc(32rpx + constant(safe-area-inset-bottom));
-  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
   max-height: 80vh;
   display: flex;
   flex-direction: column;
@@ -590,10 +589,17 @@
   align-items: center;
   gap: 14rpx;
   padding: 20rpx 22rpx;
-  border-radius: 24rpx;
+  border-radius: 28rpx;
   background: var(--td-bg-color-container);
-  border: 1rpx solid var(--td-component-stroke, rgba(56, 193, 114, 0.18));
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
+  border: 1rpx solid rgba(0, 0, 0, 0.03);
+  box-shadow: 0 8rpx 28rpx rgba(0, 0, 0, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ai-pill {
+    border: 1rpx solid #383838;
+    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.28);
+  }
 }
 
 .ai-pill-icon {
@@ -670,8 +676,6 @@
   background: var(--td-bg-color-container);
   border-radius: 40rpx 40rpx 0 0;
   padding: 0 32rpx 32rpx;
-  padding-bottom: calc(32rpx + constant(safe-area-inset-bottom));
-  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
 }

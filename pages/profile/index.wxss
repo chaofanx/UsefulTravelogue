@@ -13,7 +13,7 @@
 }
 
 .menu-section {
-  margin-bottom: 24rpx;
+  margin: 0 32rpx 24rpx;
 }
 
 .avatar-section {

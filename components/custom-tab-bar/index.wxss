@@ -1,1 +1,47 @@
-/* 样式由 TDesign t-tab-bar 提供 */
+.custom-tab-bar-dock {
+  position: fixed;
+  left: 32rpx;
+  right: 32rpx;
+  bottom: calc(20rpx + constant(safe-area-inset-bottom));
+  bottom: calc(20rpx + env(safe-area-inset-bottom));
+  z-index: 100;
+  height: 112rpx;
+  padding: 10rpx 12rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--app-glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1rpx solid var(--app-glass-border);
+  box-shadow: var(--app-glass-shadow);
+}
+
+.tab-item {
+  flex: 1;
+  height: 100%;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  color: var(--td-text-color-placeholder);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tab-item.active {
+  background: rgba(56, 193, 114, 0.14);
+  color: #38C172;
+}
+
+.tab-label {
+  font-size: 22rpx;
+  line-height: 1.2;
+}
+
+.tab-item.active .tab-label {
+  font-weight: 600;
+  color: #38C172;
+}

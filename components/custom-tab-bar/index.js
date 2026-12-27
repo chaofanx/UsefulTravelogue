@@ -1,4 +1,8 @@
 Component({
+  options: {
+    styleIsolation: 'apply-shared'
+  },
+
   properties: {
     current: {
       type: String,
@@ -19,8 +23,8 @@ Component({
   },
 
   methods: {
-    onChange(e) {
-      const key = e.detail && e.detail.value;
+    onTabTap(e) {
+      const { key } = e.currentTarget.dataset;
       if (key && key !== this.data.current) {
         this.triggerEvent('change', { key });
       }

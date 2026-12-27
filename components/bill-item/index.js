@@ -1,6 +1,10 @@
 const { formatAmount } = require('../../utils/util');
 
 Component({
+  options: {
+    styleIsolation: 'apply-shared'
+  },
+
   properties: {
     bill: {
       type: Object,

@@ -8,7 +8,7 @@
       <t-icon name="user-vip" size="26rpx" color="#ffffff" />
     </view>
     <view wx:if="{{book.ended}}" class="ended-badge">
-      <t-tag size="small" variant="light">已结束</t-tag>
+      <text class="ended-pill">已结束</text>
     </view>
   </view>
   <view class="card-info">

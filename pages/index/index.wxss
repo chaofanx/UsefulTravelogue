@@ -6,11 +6,11 @@
   box-sizing: border-box;
 }
 
-/* 分享封面图画布：固定在视口内但不可见（Skyline 要求 canvas 在渲染树中） */
+/* 分享封面图画布：移出视口并保持在渲染树中（兼容真机、Skyline 及开发者工具模拟器） */
 .share-canvas {
   position: fixed;
-  top: 0;
-  left: 0;
+  top: -9999px;
+  left: -9999px;
   width: 500px;
   height: 400px;
   opacity: 0;
@@ -71,6 +71,7 @@
   flex: 1;
   height: 96rpx;
   background: linear-gradient(135deg, #38C172 0%, #2ba461 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.26);
   border-radius: 28rpx;
   display: flex;
   align-items: center;
@@ -202,8 +203,6 @@
   background: var(--td-bg-color-container);
   border-radius: 40rpx 40rpx 0 0;
   padding: 0 32rpx 32rpx;
-  padding-bottom: calc(32rpx + constant(safe-area-inset-bottom));
-  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
 }
 
 .popup-title {

@@ -4,7 +4,7 @@
 }
 
 .settings-content {
-  padding-top: 24rpx;
+  padding: 24rpx 32rpx 0;
 }
 
 .settings-gap {

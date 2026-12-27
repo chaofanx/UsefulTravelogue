@@ -1,5 +1,16 @@
 .book-card {
+  background: var(--td-bg-color-container);
+  border-radius: 32rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
+  border: 1rpx solid rgba(0, 0, 0, 0.03);
   overflow: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  .book-card {
+    box-shadow: 0 8rpx 28rpx rgba(0, 0, 0, 0.28);
+    border: 1rpx solid #383838;
+  }
 }
 
 .card-cover {
@@ -29,11 +40,13 @@
   width: 44rpx;
   height: 44rpx;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(255, 255, 255, 0.24);
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(10rpx);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(255, 255, 255, 0.35);
 }
 
 .ended-badge {
@@ -41,6 +54,20 @@
   top: 16rpx;
   left: 16rpx;
   z-index: 2;
+}
+
+.ended-pill {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .cover-placeholder {

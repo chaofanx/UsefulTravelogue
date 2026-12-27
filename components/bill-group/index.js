@@ -1,6 +1,10 @@
 const { formatDate, formatAmount } = require('../../utils/util');
 
 Component({
+  options: {
+    styleIsolation: 'apply-shared'
+  },
+
   properties: {
     group: {
       type: Object,

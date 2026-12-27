@@ -1,5 +1,5 @@
 <view class="page-detail">
-  <nav-bar title="{{book.title}}" leftArrow />
+  <nav-bar title="" leftArrow frosted background="transparent" color="#fff" placeholder="{{false}}" />
 
   <view class="detail-cover" style="background-color: {{book.coverColor || '#4A90D9'}}">
     <text class="cover-title">{{book.title}}</text>
@@ -9,7 +9,7 @@
   <view class="join-section" wx:if="{{isInvited && !isMember}}">
     <view class="join-banner">
       <text class="join-text">你被邀请加入此账本</text>
-      <t-button theme="primary" size="small" bind:tap="onJoinBook">作为新成员加入</t-button>
+      <t-button theme="primary" size="small" shape="round" bind:tap="onJoinBook">作为新成员加入</t-button>
     </view>
 
     <view class="claim-card card-surface" wx:if="{{book.claimableMembers && book.claimableMembers.length > 0}}">
@@ -19,13 +19,13 @@
           <text class="claim-avatar-text">{{item.name ? item.name.charAt(0) : '?'}}</text>
         </view>
         <text class="claim-name">{{item.name}}</text>
-        <t-button size="small" variant="outline" theme="primary" data-id="{{item.id}}" data-name="{{item.name}}" bind:tap="onClaimMember">认领</t-button>
+        <t-button size="small" variant="outline" theme="primary" shape="round" data-id="{{item.id}}" data-name="{{item.name}}" bind:tap="onClaimMember">认领</t-button>
       </view>
     </view>
   </view>
 
-  <view class="detail-menu-wrap">
-    <t-cell-group theme="card">
+  <view class="detail-menu-wrap cell-card-wrap">
+    <t-cell-group bordered="{{false}}">
       <t-cell left-icon="bill" title="账单" arrow hover bind:tap="onGoBill" />
       <t-cell left-icon="calendar" title="行程" arrow hover bind:tap="onGoSchedule" />
       <t-cell left-icon="chart-pie" title="分账统计" arrow hover bind:tap="onGoStatistics" />

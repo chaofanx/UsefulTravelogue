@@ -346,7 +346,7 @@
       </scroll-view>
 
       <view class="popup-footer">
-        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelForm">取消</t-button>
+        <t-button class="footer-t-btn" theme="default" size="large" bind:tap="onCancelForm">取消</t-button>
         <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmBill">{{editingId ? '保存' : '记账'}}</t-button>
       </view>
     </view>
@@ -379,7 +379,7 @@
         </view>
       </view>
       <view class="popup-footer">
-        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCloseAiText">取消</t-button>
+        <t-button class="footer-t-btn" theme="default" size="large" bind:tap="onCloseAiText">取消</t-button>
         <t-button class="footer-t-btn" theme="primary" size="large" loading="{{aiParsing}}" disabled="{{aiParsing}}" bind:tap="onSubmitAiText">AI 识别填入</t-button>
       </view>
     </view>

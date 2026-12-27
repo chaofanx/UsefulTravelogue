@@ -1,7 +1,7 @@
 <view class="page-feedback">
   <nav-bar title="建议反馈" leftArrow />
 
-  <view class="form-card">
+  <view class="form-card card-surface">
     <view class="form-item">
       <view class="form-label">反馈类型</view>
       <view class="type-options">
@@ -37,7 +37,6 @@
       block
       disabled="{{!content}}"
       bind:tap="onSubmit"
-      style="background-color: var(--travel-brand, #38C172); border-color: var(--travel-brand, #38C172);"
     >
       提交反馈
     </t-button>

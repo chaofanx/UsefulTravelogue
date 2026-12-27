@@ -1,6 +1,10 @@
 const { formatAmount, formatDateRangeCompact } = require('../../utils/util');
 
 Component({
+  options: {
+    styleIsolation: 'apply-shared'
+  },
+
   properties: {
     book: {
       type: Object,

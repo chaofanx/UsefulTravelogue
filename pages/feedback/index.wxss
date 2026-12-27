@@ -5,10 +5,7 @@
 
 .form-card {
   margin: 24rpx 32rpx;
-  background: var(--td-bg-color-container);
-  border-radius: 32rpx;
   padding: 32rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06);
 }
 
 .form-item {

@@ -51,7 +51,8 @@
           </view>
         </view>
         <view class="ticket-bottom">
-          <view class="ticket-perforation"></view>
+          <view class="ticket-perforation ticket-perforation-left"></view>
+          <view class="ticket-perforation ticket-perforation-right"></view>
           <text class="ticket-footer-text">好用旅记 · 记录每一次美好旅程</text>
         </view>
       </view>
@@ -83,15 +84,16 @@
           </view>
         </view>
         <view class="ticket-bottom">
-          <view class="ticket-perforation"></view>
+          <view class="ticket-perforation ticket-perforation-left"></view>
+          <view class="ticket-perforation ticket-perforation-right"></view>
           <text class="ticket-footer-text">好用旅记 · 记录每一次美好旅程</text>
         </view>
       </view>
 
       <view class="stop-switcher" wx:if="{{allSchedules.length > 1}}">
-        <t-button size="small" variant="outline" disabled="{{currentIndex <= 0}}" bind:tap="onPrevStop">上一站</t-button>
+        <t-button size="small" variant="outline" shape="round" disabled="{{currentIndex <= 0}}" bind:tap="onPrevStop">上一站</t-button>
         <text class="switcher-text num-font">{{currentIndex + 1}} / {{allSchedules.length}}</text>
-        <t-button size="small" variant="outline" disabled="{{currentIndex >= allSchedules.length - 1}}" bind:tap="onNextStop">下一站</t-button>
+        <t-button size="small" variant="outline" shape="round" disabled="{{currentIndex >= allSchedules.length - 1}}" bind:tap="onNextStop">下一站</t-button>
       </view>
     </view>
 

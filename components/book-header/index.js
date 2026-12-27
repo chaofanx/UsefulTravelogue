@@ -6,6 +6,10 @@ const DEFAULT_COLORS = ['#4A90D9', '#FF6B6B', '#38C172', '#FFD93D', '#6C5CE7', '
 const TWO_YEARS_MS = 2 * 365 * 86400000;
 
 Component({
+  options: {
+    styleIsolation: 'apply-shared'
+  },
+
   properties: {
     book: {
       type: Object,

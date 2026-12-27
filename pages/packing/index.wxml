@@ -21,7 +21,7 @@
           bindinput="onTitleInput"
           bindconfirm="onAddItem"
         />
-        <t-button theme="primary" size="small" bind:tap="onAddItem">添加</t-button>
+        <t-button theme="primary" size="small" shape="round" bind:tap="onAddItem">添加</t-button>
       </view>
       <picker
         wx:if="{{scope === 'shared' && members.length > 0}}"

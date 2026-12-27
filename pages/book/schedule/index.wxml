@@ -45,9 +45,9 @@
             <text wx:if="{{selectedStop.notes}}" class="map-stop-notes">{{selectedStop.notes}}</text>
           </view>
           <view class="map-stop-actions">
-            <t-button size="small" variant="outline" bind:tap="onBillForSelectedStop">记一笔</t-button>
-            <t-button size="small" variant="outline" bind:tap="onEditSelectedStop">编辑</t-button>
-            <t-button size="small" theme="primary" bind:tap="onNavigateSelectedStop">导航</t-button>
+            <t-button size="small" variant="outline" shape="round" bind:tap="onBillForSelectedStop">记一笔</t-button>
+            <t-button size="small" variant="outline" shape="round" bind:tap="onEditSelectedStop">编辑</t-button>
+            <t-button size="small" theme="primary" shape="round" bind:tap="onNavigateSelectedStop">导航</t-button>
           </view>
         </view>
       </block>
@@ -156,11 +156,13 @@
             >
               <text>明天</text>
             </view>
-            <picker class="date-picker" mode="date" value="{{formDate}}" start="{{minDateStr}}" end="{{maxDateStr}}" bindchange="onDatePick">
-              <view class="period-item {{formDate !== todayStr && formDate !== tomorrowStr ? 'active' : ''}}">
-                <text>{{formDate !== todayStr && formDate !== tomorrowStr ? formDate : '选择日期'}}</text>
-              </view>
-            </picker>
+            <view class="date-picker-wrap">
+              <picker class="date-picker" mode="date" value="{{formDate}}" start="{{minDateStr}}" end="{{maxDateStr}}" bindchange="onDatePick">
+                <view class="period-item date-picker-item {{formDate !== todayStr && formDate !== tomorrowStr ? 'active' : ''}}">
+                  <text>{{formDate !== todayStr && formDate !== tomorrowStr ? formDate : '选择日期'}}</text>
+                </view>
+              </picker>
+            </view>
           </view>
         </view>
 
@@ -198,7 +200,7 @@
       </scroll-view>
 
       <view class="popup-footer">
-        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelForm">取消</t-button>
+        <t-button class="footer-t-btn" theme="default" size="large" bind:tap="onCancelForm">取消</t-button>
         <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmSchedule">{{editingId ? '保存' : '添加'}}</t-button>
       </view>
     </view>

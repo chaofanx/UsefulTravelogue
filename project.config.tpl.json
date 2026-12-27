@@ -1,7 +1,21 @@
 {
   "description": "好用旅记 - 多人旅行记账小程序",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      { "value": "docs", "type": "folder" },
+      { "value": "scripts", "type": "folder" },
+      { "value": ".github", "type": "folder" },
+      { "value": ".idea", "type": "folder" },
+      { "value": ".claude", "type": "folder" },
+      { "value": ".cloudbase", "type": "folder" },
+      { "value": "README.md", "type": "file" },
+      { "value": "README.zh.md", "type": "file" },
+      { "value": "AGENTS.md", "type": "file" },
+      { "value": "project.config.tpl.json", "type": "file" },
+      { "value": "package-lock.json", "type": "file" },
+      { "value": "utils/env.example.js", "type": "file" },
+      { "value": ".map", "type": "suffix" }
+    ],
     "include": []
   },
   "setting": {

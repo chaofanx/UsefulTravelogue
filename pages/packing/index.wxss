@@ -13,7 +13,15 @@
   border-radius: 999px;
   padding: 6rpx;
   margin-bottom: 20rpx;
-  border: var(--app-card-border);
+  box-shadow: 0 8rpx 28rpx rgba(0, 0, 0, 0.05);
+  border: 1rpx solid rgba(0, 0, 0, 0.03);
+}
+
+@media (prefers-color-scheme: dark) {
+  .scope-tabs {
+    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.28);
+    border: 1rpx solid #383838;
+  }
 }
 
 .scope-tab {

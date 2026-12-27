@@ -1,21 +1,12 @@
-<t-tab-bar
-  value="{{current}}"
-  bind:change="onChange"
-  shape="normal"
-  theme="tag"
-  split="{{false}}"
-  bordered="{{false}}"
-  safe-area-inset-bottom="{{true}}"
-  fixed="{{true}}"
-  z-index="{{100}}"
-  custom-style="box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.05);"
->
-  <t-tab-bar-item
+<view class="custom-tab-bar-dock">
+  <view
     wx:for="{{tabs}}"
     wx:key="key"
-    value="{{item.key}}"
-    icon="{{item.icon}}"
+    class="tab-item {{current === item.key ? 'active' : ''}}"
+    data-key="{{item.key}}"
+    bindtap="onTabTap"
   >
-    {{item.label}}
-  </t-tab-bar-item>
-</t-tab-bar>
+    <t-icon name="{{item.icon}}" size="40rpx" color="{{current === item.key ? '#38C172' : ''}}" class="tab-icon" />
+    <text class="tab-label">{{item.label}}</text>
+  </view>
+</view>

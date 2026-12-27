@@ -3,8 +3,8 @@
   background-color: var(--td-bg-color-page);
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(100rpx + constant(safe-area-inset-bottom));
-  padding-bottom: calc(100rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(164rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(164rpx + env(safe-area-inset-bottom));
 }
 
 .statistics-content {
@@ -224,8 +224,8 @@
 
 .share-canvas {
   position: fixed;
-  top: 0;
-  left: 0;
+  top: -9999px;
+  left: -9999px;
   width: 600px;
   height: 760px;
   opacity: 0;
@@ -237,7 +237,6 @@
   background: var(--td-bg-color-container);
   border-radius: 40rpx 40rpx 0 0;
   padding: 0 32rpx 32rpx;
-  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
   max-height: 80vh;
   display: flex;
   flex-direction: column;

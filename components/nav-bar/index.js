@@ -2,7 +2,8 @@ const { getCapsuleInfo } = require('../../utils/capsule');
 
 Component({
   options: {
-    multipleSlots: true
+    multipleSlots: true,
+    styleIsolation: 'apply-shared'
   },
 
   properties: {
@@ -17,17 +18,24 @@ Component({
   },
 
   data: {
+    statusBarHeight: 44,
+    navHeight: 86,
     menuTop: 48,
     menuHeight: 32,
+    menuRight: 8,
     capsuleLeft: 200
   },
 
   lifetimes: {
     attached() {
       const info = getCapsuleInfo();
+      const gap = Math.max(6, info.menuTopPx - info.statusBarHeight);
       this.setData({
+        statusBarHeight: info.statusBarHeight,
+        navHeight: info.menuTopPx + info.menuHeightPx + gap,
         menuTop: info.menuTopPx,
         menuHeight: info.menuHeightPx,
+        menuRight: info.menuRightPx,
         capsuleLeft: info.capsuleLeft
       });
     }
