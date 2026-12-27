@@ -12,7 +12,7 @@ Page({
       { name: '智能分账 / 行程地图', free: '支持', vip: '支持' },
       { name: '不计入分账标记', free: '—', vip: '支持' },
       { name: '导出 Excel 表格', free: '—', vip: '支持' },
-      { name: 'AI 拍小票 / 快记', free: '—', vip: '即将上线' }
+      { name: 'AI 拍小票 / 快记', free: '—', vip: '支持' }
     ]
   },
 

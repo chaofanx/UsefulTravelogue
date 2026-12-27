@@ -399,6 +399,18 @@ const api = {
     });
   },
 
+  parseBillText(bookId, data) {
+    const err = assertRequired('parseBillText', data, ['text']);
+    if (err) return err;
+    return post(`/books/${bookId}/bills/parse-text`, data);
+  },
+
+  parseBillReceipt(bookId, data) {
+    const err = assertRequired('parseBillReceipt', data, ['imageUrl']);
+    if (err) return err;
+    return post(`/books/${bookId}/bills/parse-receipt`, data);
+  },
+
   getSchedules(bookId) {
     return get(`/books/${bookId}/schedules`);
   },

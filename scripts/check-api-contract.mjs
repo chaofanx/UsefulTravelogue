@@ -158,6 +158,8 @@ function main() {
   const methodChecks = [
     { fn: 'createBook', opKey: 'POST /api/v1/books' },
     { fn: 'createBill', opKey: 'POST /api/v1/books/{param}/bills' },
+    { fn: 'parseBillText', opKey: 'POST /api/v1/books/{param}/bills/parse-text' },
+    { fn: 'parseBillReceipt', opKey: 'POST /api/v1/books/{param}/bills/parse-receipt' },
     { fn: 'createSchedule', opKey: 'POST /api/v1/books/{param}/schedules' },
     { fn: 'addMember', opKey: 'POST /api/v1/books/{param}/members' },
     { fn: 'joinBook', opKey: 'POST /api/v1/books/{param}/join' },

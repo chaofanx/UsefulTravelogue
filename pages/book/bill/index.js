@@ -81,6 +81,15 @@ Page({
     splitDetailHint: '',
     formReceiptImage: '',
     formScheduleId: null,
+    showAiTextPopup: false,
+    aiTextInput: '',
+    aiParsing: false,
+    aiDraftBanner: '',
+    aiExamples: [
+      '刚才打车花了38元，我付的，全员AA',
+      '拉面2800日元，小明垫付，2人平摊',
+      '公费买矿泉水25元'
+    ],
     splitTypeOptions: [
       { key: 'equal', label: '均分' },
       { key: 'exact', label: '按金额' },
@@ -440,6 +449,7 @@ Page({
       splitDetailHint: '',
       formReceiptImage: '',
       formScheduleId: null,
+      aiDraftBanner: '',
       todayStr,
       yesterdayStr,
       minDateStr,
@@ -498,6 +508,7 @@ Page({
       splitDetailHint: '',
       formReceiptImage: bill.receiptImage || '',
       formScheduleId: bill.scheduleId || null,
+      aiDraftBanner: '',
       todayStr,
       yesterdayStr,
       minDateStr,
@@ -616,6 +627,166 @@ Page({
 
   onRemoveReceipt() {
     this.setData({ formReceiptImage: '' });
+  },
+
+  // ========== AI 智能记账 ==========
+
+  _ensureVipForAi() {
+    if (this.data.isVip) return true;
+    wx.showModal({
+      title: '高级会员专属',
+      content: 'AI 拍小票识别与一句话快记仅向高级会员开放，是否前往会员中心了解？',
+      confirmText: '查看会员',
+      success: (res) => {
+        if (res.confirm) {
+          wx.navigateTo({ url: '/pages/vip/index' });
+        }
+      }
+    });
+    return false;
+  },
+
+  applyAiDraft(draft, fallbackReceiptUrl) {
+    this.resetForm();
+    const { members, allCategories, currencies, minDateStr, maxDateStr, todayStr } = this.data;
+    const validMemberIds = new Set(members.map(m => m.id));
+    const categoryNames = new Set((allCategories || []).map(c => c.name));
+
+    const currency = (draft && draft.currency) || this.data.formCurrency || 'CNY';
+    const currencyIndex = Math.max(0, currencies.findIndex(c => c.code === currency));
+    const resolvedCurrency = currencies[currencyIndex] ? currencies[currencyIndex].code : 'CNY';
+
+    const category = (draft && draft.category && categoryNames.has(draft.category))
+      ? draft.category
+      : '其他';
+
+    const rawDate = (draft && draft.date) || todayStr;
+    const formDate = clampDate(rawDate, minDateStr, maxDateStr);
+
+    const formSplitType = (draft && draft.splitType) || 'equal';
+    const formPayerId = (draft && draft.payerMemberId && validMemberIds.has(draft.payerMemberId))
+      ? draft.payerMemberId
+      : this.data.formPayerId;
+
+    let formParticipants = this.data.formParticipants;
+    if (draft && Array.isArray(draft.splitMemberIds)) {
+      const matched = draft.splitMemberIds.filter(id => validMemberIds.has(id));
+      if (matched.length > 0) formParticipants = matched;
+    }
+
+    const formSplitDetails = {};
+    if (draft && draft.splitDetails && typeof draft.splitDetails === 'object') {
+      Object.keys(draft.splitDetails).forEach(k => {
+        const idNum = Number(k);
+        if (validMemberIds.has(idNum)) {
+          formSplitDetails[String(idNum)] = String(draft.splitDetails[k]);
+        }
+      });
+    }
+
+    const summary = (draft && draft.rawSummary) ? `：${draft.rawSummary}` : '';
+    const aiDraftBanner = `AI 已预填草稿${summary}，请核对后保存`;
+
+    this.setData({
+      showFormPopup: true,
+      formAmount: (draft && draft.amount != null && Number(draft.amount) > 0) ? String(draft.amount) : '',
+      formCurrency: resolvedCurrency,
+      currencyIndex,
+      formCategory: category,
+      formDate,
+      formSplitType,
+      formPayerId,
+      formParticipants,
+      participantMap: this.buildParticipantMap(formParticipants),
+      formSplitDetails,
+      formRemark: (draft && draft.remark) || '',
+      formReceiptImage: (draft && draft.receiptImage) || fallbackReceiptUrl || '',
+      aiDraftBanner
+    });
+    this.refreshConvert();
+    this.refreshSplitHint();
+  },
+
+  onAiReceiptTap() {
+    if (this.data.book && this.data.book.isLocked) {
+      wx.showToast({ title: '账本已结账锁定，仅可查看', icon: 'none' });
+      return;
+    }
+    if (!this._ensureVipForAi()) return;
+
+    const that = this;
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['camera', 'album'],
+      success(res) {
+        const tempFilePath = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传并识别中...', mask: true });
+        api.uploadFile(tempFilePath).then(url => {
+          return api.parseBillReceipt(that.data.bookId, { imageUrl: url }).then(draft => {
+            wx.hideLoading();
+            that.applyAiDraft(draft, url);
+          }).catch(err => {
+            wx.hideLoading();
+            wx.showToast({ title: (err && err.message) || '识别失败，请手动填写', icon: 'none' });
+            that.resetForm();
+            that.setData({ showFormPopup: true, formReceiptImage: url });
+          });
+        }).catch(err => {
+          wx.hideLoading();
+          wx.showToast({ title: (err && err.message) || '上传失败', icon: 'none' });
+        });
+      }
+    });
+  },
+
+  onOpenAiText() {
+    if (this.data.book && this.data.book.isLocked) {
+      wx.showToast({ title: '账本已结账锁定，仅可查看', icon: 'none' });
+      return;
+    }
+    if (!this._ensureVipForAi()) return;
+    this.setData({ showAiTextPopup: true });
+  },
+
+  onCloseAiText() {
+    this.setData({ showAiTextPopup: false });
+  },
+
+  onAiTextPopupVisible(e) {
+    if (!e.detail.visible) {
+      this.setData({ showAiTextPopup: false });
+    }
+  },
+
+  onAiTextInput(e) {
+    this.setData({ aiTextInput: e.detail.value || '' });
+  },
+
+  onAiExampleTap(e) {
+    const text = e.currentTarget.dataset.text || '';
+    this.setData({ aiTextInput: text });
+  },
+
+  onSubmitAiText() {
+    const text = (this.data.aiTextInput || '').trim();
+    if (!text) {
+      wx.showToast({ title: '请输入消费描述', icon: 'none' });
+      return;
+    }
+    if (this.data.aiParsing) return;
+
+    this.setData({ aiParsing: true });
+    wx.showLoading({ title: 'AI 解析中...', mask: true });
+    api.parseBillText(this.data.bookId, { text }).then(draft => {
+      wx.hideLoading();
+      this.setData({ aiParsing: false, showAiTextPopup: false, aiTextInput: '' });
+      this.applyAiDraft(draft, '');
+    }).catch(err => {
+      wx.hideLoading();
+      this.setData({ aiParsing: false });
+      wx.showToast({ title: (err && err.message) || '解析失败，请稍后重试', icon: 'none' });
+    });
   },
 
   onPayerTap(e) {

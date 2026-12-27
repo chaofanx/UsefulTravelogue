@@ -79,6 +79,33 @@
       </scroll-view>
     </view>
 
+    <view wx:if="{{!book.isLocked}}" class="ai-quick-bar">
+      <view class="ai-pill" bindtap="onAiReceiptTap">
+        <view class="ai-pill-icon">
+          <t-icon name="scan" size="36rpx" color="#38C172" />
+        </view>
+        <view class="ai-pill-info">
+          <view class="ai-pill-title-row">
+            <text class="ai-pill-title">拍小票识别</text>
+            <text wx:if="{{!isVip}}" class="vip-tag">VIP</text>
+          </view>
+          <text class="ai-pill-sub">上传小票自动填单</text>
+        </view>
+      </view>
+      <view class="ai-pill" bindtap="onOpenAiText">
+        <view class="ai-pill-icon">
+          <t-icon name="chat" size="36rpx" color="#38C172" />
+        </view>
+        <view class="ai-pill-info">
+          <view class="ai-pill-title-row">
+            <text class="ai-pill-title">一句话快记</text>
+            <text wx:if="{{!isVip}}" class="vip-tag">VIP</text>
+          </view>
+          <text class="ai-pill-sub">自然语言智能拆分</text>
+        </view>
+      </view>
+    </view>
+
     <view class="bill-list-card card-surface">
       <view wx:if="{{loading && groupedBills.length === 0}}" class="skeleton-pad">
         <t-skeleton animation="gradient" rowCol="{{skeletonRows}}" loading="{{true}}" />
@@ -115,6 +142,21 @@
       <view class="popup-title">{{editingId ? '编辑账单' : '记一笔'}}</view>
 
       <scroll-view scroll-y class="form-scroll">
+        <view wx:if="{{aiDraftBanner}}" class="ai-draft-banner">
+          <t-icon name="check-circle" size="30rpx" color="#2ba461" />
+          <text class="ai-draft-banner-text">{{aiDraftBanner}}</text>
+        </view>
+        <view wx:elif="{{!editingId}}" class="ai-form-shortcuts">
+          <view class="ai-form-chip" bindtap="onAiReceiptTap">
+            <t-icon name="scan" size="26rpx" color="#38C172" />
+            <text>拍小票填入</text>
+          </view>
+          <view class="ai-form-chip" bindtap="onOpenAiText">
+            <t-icon name="chat" size="26rpx" color="#38C172" />
+            <text>一句话填入</text>
+          </view>
+        </view>
+
         <view class="form-item">
           <view class="form-label">金额</view>
           <view class="amount-input-wrap">
@@ -306,6 +348,39 @@
       <view class="popup-footer">
         <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCancelForm">取消</t-button>
         <t-button class="footer-t-btn" theme="primary" size="large" bind:tap="onConfirmBill">{{editingId ? '保存' : '记账'}}</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <t-popup visible="{{showAiTextPopup}}" placement="bottom" bind:visible-change="onAiTextPopupVisible">
+    <view class="ai-text-popup">
+      <view class="popup-handle"><view class="handle-bar"></view></view>
+      <view class="popup-title">AI 一句话快记</view>
+      <view class="ai-text-body">
+        <textarea
+          class="ai-textarea"
+          maxlength="500"
+          placeholder="例如：刚才拉面花了2800日元，小明付的，全员AA"
+          value="{{aiTextInput}}"
+          bindinput="onAiTextInput"
+          fixed="{{true}}"
+        />
+        <view class="ai-examples-label">点选示例快速填入：</view>
+        <view class="ai-examples">
+          <view
+            wx:for="{{aiExamples}}"
+            wx:key="*this"
+            class="ai-example-chip"
+            data-text="{{item}}"
+            bindtap="onAiExampleTap"
+          >
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="popup-footer">
+        <t-button class="footer-t-btn" variant="outline" size="large" bind:tap="onCloseAiText">取消</t-button>
+        <t-button class="footer-t-btn" theme="primary" size="large" loading="{{aiParsing}}" disabled="{{aiParsing}}" bind:tap="onSubmitAiText">AI 识别填入</t-button>
       </view>
     </view>
   </t-popup>
