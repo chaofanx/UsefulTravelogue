@@ -4,7 +4,7 @@
     <view class="schedule-line" wx:if="{{!isLast}}"></view>
   </view>
   <view class="schedule-content">
-    <view class="schedule-time">{{item.period || '全天'}}</view>
+    <view class="schedule-time">{{item.startTime || item.period || '全天'}}{{item.tripmapImported ? ' · TripMap' : ''}}</view>
     <view class="schedule-card" bindtap="onEditTap">
       <view class="schedule-place">
         <t-icon class="place-icon" name="location" size="34rpx" color="#38C172" />

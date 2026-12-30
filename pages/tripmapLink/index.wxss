@@ -1,0 +1,56 @@
+.tripmap-page {
+  min-height: 100vh;
+  background-color: var(--td-bg-color-page);
+}
+
+.tripmap-content {
+  padding: 24rpx 32rpx 48rpx;
+}
+
+.tripmap-card {
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.tripmap-heading {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--td-text-color-primary);
+  overflow-wrap: break-word;
+  margin-bottom: 16rpx;
+}
+
+.tripmap-text {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--td-text-color-secondary);
+  overflow-wrap: break-word;
+  margin-bottom: 20rpx;
+}
+
+.tripmap-status {
+  margin-top: 20rpx;
+}
+
+.tripmap-code-box {
+  margin-top: 24rpx;
+  padding: 20rpx;
+  border: 1rpx solid var(--td-component-stroke);
+  border-radius: 16rpx;
+}
+
+.tripmap-code {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--td-text-color-primary);
+  word-break: break-all;
+  margin-bottom: 16rpx;
+}
+
+.tripmap-action {
+  margin-top: 20rpx;
+  margin-bottom: 16rpx;
+}

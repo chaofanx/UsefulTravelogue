@@ -76,7 +76,7 @@
           </view>
           <view class="ticket-info-row">
             <text>日期：{{formattedDate}}</text>
-            <text>时间：{{ticket.period || '全天'}}</text>
+            <text>时间：{{ticket.startTime || ticket.period || '全天'}}</text>
           </view>
           <view class="ticket-info-row">
             <text>人数：{{memberCount}}人</text>

@@ -41,7 +41,7 @@
         <view wx:if="{{selectedStop}}" class="map-stop-detail">
           <view class="map-stop-info">
             <text class="map-stop-title">{{selectedStop.index}}. {{selectedStop.location}}</text>
-            <text class="map-stop-meta">{{selectedStop.date}} · {{selectedStop.period || '全天'}}</text>
+            <text class="map-stop-meta">{{selectedStop.date}} · {{selectedStop.startTime || selectedStop.period || '全天'}}{{selectedStop.tripmapImported ? ' · TripMap' : ''}}</text>
             <text wx:if="{{selectedStop.notes}}" class="map-stop-notes">{{selectedStop.notes}}</text>
           </view>
           <view class="map-stop-actions">
@@ -67,7 +67,7 @@
             <view class="tl-stop-top">
               <t-icon name="location" size="30rpx" color="#38C172" />
               <text class="tl-stop-name">{{sch.location}}</text>
-              <text class="tl-stop-period">{{sch.period || '全天'}}</text>
+              <text class="tl-stop-period">{{sch.startTime || sch.period || '全天'}}{{sch.tripmapImported ? ' · TripMap' : ''}}</text>
             </view>
             <text wx:if="{{sch.notes}}" class="tl-stop-notes">{{sch.notes}}</text>
           </view>
@@ -126,6 +126,7 @@
     <view class="schedule-form-popup">
       <view class="popup-handle"><view class="handle-bar"></view></view>
       <view class="popup-title">{{editingId ? '编辑行程' : '添加行程'}}</view>
+      <text wx:if="{{editingTripMapImported}}" class="tripmap-edit-hint">此行程来自 TripMap，下次同步可能覆盖这些修改。建议在 TripMap 中调整行程。</text>
 
       <scroll-view scroll-y class="form-scroll">
         <view class="form-item">

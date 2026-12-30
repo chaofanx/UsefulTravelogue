@@ -53,6 +53,7 @@
           <t-cell title="预算与基准币种" note="{{book.budget ? ('预算 ' + book.budget + ' ' + (book.baseCurrency || 'CNY')) : (book.baseCurrency || 'CNY')}}" arrow hover bind:tap="onOpenBudgetPopup" />
           <t-cell title="行前清单" arrow hover bind:tap="onOpenPacking" />
           <t-cell title="操作动态" arrow hover bind:tap="onOpenAuditLogs" />
+          <t-cell wx:if="{{isCreator}}" title="关联 TripMap" arrow hover bind:tap="onOpenTripMapLink" />
           <t-cell wx:if="{{isCreator}}" title="重置邀请链接" arrow hover bind:tap="onResetInviteCode" />
           <t-cell wx:if="{{isCreator}}" title="{{book.isLocked ? '解除结账锁定' : '结账锁定账本'}}" arrow hover bind:tap="onToggleLock" />
           <t-cell wx:if="{{!isCreator}}" title="退出账本" arrow hover t-class-title="danger-text" bind:tap="onLeaveBook" />

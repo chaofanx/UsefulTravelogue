@@ -31,4 +31,12 @@ function inviteShare(book, bookId) {
   };
 }
 
-module.exports = { parseBookId, switchBookTab, inviteShare };
+function compareScheduleOrder(a, b) {
+  const aOrder = Number.isInteger(a.sortOrder) && a.sortOrder >= 0 ? a.sortOrder : Infinity;
+  const bOrder = Number.isInteger(b.sortOrder) && b.sortOrder >= 0 ? b.sortOrder : Infinity;
+  // 同日的 TripMap 导入行程按停留点顺序在前；旧版/手动行程保持原先的 ID 顺序。
+  if (aOrder !== bOrder) return aOrder < bOrder ? -1 : 1;
+  return Number(a.id) - Number(b.id);
+}
+
+module.exports = { parseBookId, switchBookTab, inviteShare, compareScheduleOrder };

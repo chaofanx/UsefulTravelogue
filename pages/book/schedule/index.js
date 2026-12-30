@@ -1,7 +1,7 @@
 const api = require('../../../utils/api');
 const cache = require('../../../utils/cache');
 const { formatDateShort, formatAmount, dateToStr, clampDate } = require('../../../utils/util');
-const { parseBookId, switchBookTab, inviteShare } = require('../../../utils/bookPage');
+const { parseBookId, switchBookTab, inviteShare, compareScheduleOrder } = require('../../../utils/bookPage');
 
 Page({
   data: {
@@ -24,6 +24,7 @@ Page({
     ],
     showFormPopup: false,
     editingId: null,
+    editingTripMapImported: false,
     formLocation: '',
     formAddress: '',
     formLat: null,
@@ -42,12 +43,16 @@ Page({
     const bookId = parseBookId(options.id);
     if (!bookId) return;
     this.data.bookId = bookId;
-    this.loadData();
+  },
+
+  onShow() {
+    // 回到小程序时拉取最新行程（TripMap 可能刚完成同步）。
+    if (this.data.bookId) return this.loadData();
   },
 
   loadData() {
     const bookId = this.data.bookId;
-    cache.load(this, [
+    return cache.load(this, [
       { key: cache.keys.book(bookId), fetch: () => api.getBook(bookId) },
       { key: cache.keys.schedules(bookId), fetch: () => api.getSchedules(bookId) },
       { key: cache.keys.bills(bookId), fetch: () => api.getBills(bookId, { page: 1, size: 200 }) }
@@ -60,12 +65,13 @@ Page({
       : [];
     const groupedSchedules = scheduleGroups.map(group => ({
       ...group,
-      monthDay: formatDateShort(group.date)
+      monthDay: formatDateShort(group.date),
+      schedules: (group.schedules || []).slice().sort(compareScheduleOrder)
     }));
 
     // 合并游记按天时间线（行程 + 消费）
     const dayMap = new Map();
-    scheduleGroups.forEach(g => {
+    groupedSchedules.forEach(g => {
       dayMap.set(g.date, {
         date: g.date,
         monthDay: formatDateShort(g.date),
@@ -99,14 +105,14 @@ Page({
 
     // 提取有经纬度的行程点，按时间升序绘制路线地图
     const rawStops = [];
-    scheduleGroups.forEach(group => {
+    groupedSchedules.forEach(group => {
       (group.schedules || []).forEach(s => {
         if (s.latitude && s.longitude) {
-          rawStops.push({ ...s, monthDay: formatDateShort(s.date || group.date) });
+          rawStops.push({ ...s, date: s.date || group.date, monthDay: formatDateShort(s.date || group.date) });
         }
       });
     });
-    rawStops.sort((a, b) => (a.date === b.date ? a.id - b.id : (a.date < b.date ? -1 : 1)));
+    rawStops.sort((a, b) => (a.date === b.date ? compareScheduleOrder(a, b) : (a.date < b.date ? -1 : 1)));
 
     const mapStops = rawStops.map((s, idx) => ({ ...s, index: idx + 1 }));
     const mapMarkers = mapStops.map(s => ({
@@ -209,6 +215,7 @@ Page({
     const { startDate: minDateStr = '', endDate: maxDateStr = '' } = this.data.book || {};
     this.setData({
       editingId: null,
+      editingTripMapImported: false,
       formLocation: '',
       formAddress: '',
       formLat: null,
@@ -232,6 +239,7 @@ Page({
     this.setData({
       showFormPopup: true,
       editingId: item.id,
+      editingTripMapImported: !!item.tripmapImported,
       formLocation: item.location || '',
       formAddress: item.address || '',
       formLat: item.latitude || null,

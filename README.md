@@ -24,6 +24,17 @@ Useful Travelogue (好用旅记) is a WeChat Mini Program for group travel expen
 - Book-level authorization and Excel export (backend)
 - Personal profile and feedback
 
+## Optional TripMap integration
+
+Deploy the backend version supporting TripMap integration. Create or choose a book whose start and end dates match the [TripMap](https://github.com/chaofanx/TripMap) trip. The book creator opens **Book settings → Link TripMap**, selects **Scan to link**, scans the linking QR code from the matching TripMap trip, confirms the trip name, date range and permission scope, then returns to the TripMap web page to finish linking and initiate the sync. If scanning is unavailable, generate a one-time code valid for 10 minutes and paste it into the web page instead.
+
+- Phase one imports itinerary locations, addresses, coordinates, dates, periods, exact times and ordering from TripMap only. Notes, reservations, images and financial data (expenses, budgets, settlements, etc.) are not transferred.
+- Repeated syncs update imported stops, without touching manually created schedules. Stops removed in TripMap are not deleted automatically, preserving existing bill associations.
+- Return to the itinerary page to refresh. Imported schedules are marked TripMap; editing them locally may be overwritten on the next sync.
+- Creators can revoke an unused code, cancel an approved but unfinished QR link, or unlink without deleting imported content or bills. Only scan trusted TripMap linking QR codes and never share linking credentials.
+
+Local regression tests: `node --test tests/tripmap-integration.test.mjs` (mock WeChat runtime and API).
+
 ## Getting Started
 
 1. Clone the repository and install dependencies:

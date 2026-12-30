@@ -1,0 +1,52 @@
+<view class="tripmap-page">
+  <nav-bar title="关联 TripMap" leftArrow />
+  <view class="tripmap-content">
+    <view class="tripmap-card card-surface">
+      <text class="tripmap-heading">让行前规划与旅行记账连起来</text>
+      <text class="tripmap-text">在 TripMap 对应行程显示关联二维码，账本创建者进入日期一致的账本，扫码核对行程并确认授权，再返回网页完成关联。无法扫码时也可生成一次性授权码。</text>
+      <text class="tripmap-text">仅同步 TripMap → 好用旅记的行程地点、地址、坐标、日期、时间与顺序。不传输备注、预订、图片或财务数据。已导入的地点可能被下次同步更新；TripMap 移除地点时不会自动删除账本行程。手动添加的行程、账本设置、账单和分账数据不受影响。</text>
+    </view>
+
+    <view class="tripmap-card card-surface">
+      <text wx:if="{{busy === 'status' || (!ready && !!busy)}}" class="tripmap-text">正在确认联动状态…</text>
+      <block wx:elif="{{ready}}">
+        <text class="tripmap-heading">{{book.title || '当前账本'}}</text>
+        <text class="tripmap-text">{{book.startDate && book.endDate ? book.startDate + ' 至 ' + book.endDate : '未设置旅行范围'}}</text>
+        <text class="tripmap-heading tripmap-status">{{linked ? '已关联' : (qrWaiting ? '已授权，等待网页确认' : '未关联')}}</text>
+        <block wx:if="{{linked}}">
+          <text wx:if="{{tripName}}" class="tripmap-text">TripMap 行程：{{tripName}}</text>
+          <text class="tripmap-text">最近同步：{{lastSyncedAtText || '尚未同步'}}{{lastSyncedAtText ? '（本地时间）' : ''}}</text>
+        </block>
+        <view wx:elif="{{qrWaiting}}" class="tripmap-code-box">
+          <text class="tripmap-text">小程序已批准授权，请在 {{qrWaitUntilText}}（本地时间）前回到 TripMap 网页完成关联，再刷新本页确认结果。若未完成，可撤销授权或等二维码过期后重新扫码。</text>
+        </view>
+        <block wx:else>
+          <text wx:if="{{book.isLocked}}" class="tripmap-text">账本已锁定，请先解除结账锁定再关联。</text>
+          <text wx:elif="{{!book.startDate || !book.endDate}}" class="tripmap-text">请先在账本设置中补填旅行范围。</text>
+          <block wx:else>
+            <t-button theme="primary" block disabled="{{!!busy}}" loading="{{busy === 'scan' || busy === 'preview' || busy === 'approve'}}" bind:tap="onScanQr">扫码关联</t-button>
+            <view class="tripmap-action">
+              <t-button block variant="outline" disabled="{{!!busy}}" loading="{{busy === 'generate'}}" bind:tap="onGenerateCode">{{pairCode ? '重新生成授权码' : '无法扫码？生成一次性授权码'}}</t-button>
+            </view>
+            <view wx:if="{{pairCode}}" class="tripmap-code-box">
+              <text selectable class="tripmap-code">{{pairCode}}</text>
+              <text class="tripmap-text">有效至 {{expiresAtText}}（本地时间），仅限使用一次。请直接粘贴到 TripMap，勿转发他人。</text>
+              <t-button block variant="outline" disabled="{{!!busy}}" bind:tap="onCopyCode">复制授权码</t-button>
+            </view>
+          </block>
+        </block>
+        <view class="tripmap-action">
+          <t-button block variant="outline" disabled="{{!!busy}}" bind:tap="refreshStatus">刷新关联状态</t-button>
+        </view>
+        <view class="tripmap-action">
+          <t-button block theme="danger" variant="outline" disabled="{{!!busy}}" loading="{{busy === 'revoke'}}" bind:tap="onRevoke">{{linked ? '解除关联' : (qrWaiting ? '撤销待完成授权' : '撤销未使用的授权码')}}</t-button>
+        </view>
+        <text class="tripmap-text">{{linked ? '解除后，TripMap 无法继续同步，已同步数据仍保留。' : '退出此页面将清除显示的授权码，但未使用的授权码仍可能在有效期内使用，可在此撤销。'}}</text>
+      </block>
+      <block wx:elif="{{error}}">
+        <text class="tripmap-text">{{error}}</text>
+        <t-button block variant="outline" disabled="{{!!busy}}" bind:tap="refreshStatus">重试</t-button>
+      </block>
+    </view>
+  </view>
+</view>

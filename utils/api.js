@@ -157,8 +157,8 @@ function get(path, data) {
   return request('GET', path, data);
 }
 
-function post(path, data) {
-  return request('POST', path, data);
+function post(path, data, noAuthRetry = false) {
+  return request('POST', path, data, noAuthRetry);
 }
 
 function put(path, data) {
@@ -247,6 +247,11 @@ function normalizeBook(book) {
 function normalizeBooks(books) {
   if (!books || !Array.isArray(books)) return [];
   return books.map(normalizeBook);
+}
+
+function validTripMapQrRequest(bookId, code) {
+  return Number.isSafeInteger(bookId) && bookId > 0 &&
+    typeof code === 'string' && code.length === 22 && /^[A-Za-z0-9_-]{22}$/.test(code);
 }
 
 const api = {
@@ -409,6 +414,31 @@ const api = {
     const err = assertRequired('parseBillReceipt', data, ['imageUrl']);
     if (err) return err;
     return post(`/books/${bookId}/bills/parse-receipt`, data);
+  },
+
+  // 授权状态和一次性授权码只从服务器获取，不进入会话缓存。
+  getTripMapStatus(bookId) {
+    return get(`/integrations/tripmap/books/${bookId}/status`);
+  },
+
+  createTripMapPairCode(bookId) {
+    return post(`/integrations/tripmap/books/${bookId}/pair-code`);
+  },
+
+  // 不使用会打印请求体的 assertRequired：扫码授权码属于临时凭据。
+  previewTripMapQr(bookId, code) {
+    if (!validTripMapQrRequest(bookId, code)) return Promise.reject({ code: 422, message: '无效的 TripMap 授权请求' });
+    return post('/integrations/tripmap/qr/preview', { bookId, code }, true);
+  },
+
+  approveTripMapQr(bookId, code) {
+    if (!validTripMapQrRequest(bookId, code)) return Promise.reject({ code: 422, message: '无效的 TripMap 授权请求' });
+    // JWT 过期时让用户刷新状态并重新扫码确认，不自动重放授权。
+    return post('/integrations/tripmap/qr/approve', { bookId, code }, true);
+  },
+
+  revokeTripMapLink(bookId) {
+    return del(`/integrations/tripmap/books/${bookId}/link`);
   },
 
   getSchedules(bookId) {

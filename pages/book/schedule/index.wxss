@@ -425,3 +425,11 @@
   background: var(--travel-brand, #38C172);
   color: #fff;
 }
+
+.tripmap-edit-hint {
+  display: block;
+  margin-bottom: 20rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: var(--td-text-color-secondary);
+}

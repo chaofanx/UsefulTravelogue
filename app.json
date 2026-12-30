@@ -13,7 +13,8 @@
     "pages/userStats/index",
     "pages/vip/index",
     "pages/settings/index",
-    "pages/packing/index"
+    "pages/packing/index",
+    "pages/tripmapLink/index"
   ],
   "themeLocation": "theme.json",
   "usingComponents": {

@@ -335,6 +335,12 @@ Component({
       });
     },
 
+    onOpenTripMapLink() {
+      if (!this.data.isCreator || !this.data.book.id) return;
+      this.setData({ showSettingPopup: false });
+      wx.navigateTo({ url: `/pages/tripmapLink/index?bookId=${this.data.book.id}` });
+    },
+
     onOpenPacking() {
       this.setData({ showSettingPopup: false });
       wx.navigateTo({ url: `/pages/packing/index?bookId=${this.data.book.id}` });

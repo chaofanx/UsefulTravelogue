@@ -3,7 +3,7 @@ const cache = require('../../utils/cache');
 const dayjs = require('dayjs');
 const { formatDate, formatAmount, formatDateRangeCompact } = require('../../utils/util');
 const { generateTicketPoster } = require('../../utils/shareImage');
-const { parseBookId, inviteShare } = require('../../utils/bookPage');
+const { parseBookId, inviteShare, compareScheduleOrder } = require('../../utils/bookPage');
 
 Page({
   data: {
@@ -50,7 +50,7 @@ Page({
         });
       });
     }
-    allSchedules.sort((a, b) => (a.date === b.date ? a.id - b.id : (a.date < b.date ? -1 : 1)));
+    allSchedules.sort((a, b) => (a.date === b.date ? compareScheduleOrder(a, b) : (a.date < b.date ? -1 : 1)));
 
     let currentIndex = 0;
     if (this.data.scheduleId) {
